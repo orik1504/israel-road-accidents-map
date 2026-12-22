@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת תאונות הדרכים 2024</title>
+<meta name="claude:search" content="מפה אינטראקטיבית של תאונות דרכים עם נפגעים בישראל בשנת 2024. מסננים לפי מקום, זמן, חומרה ותנאי דרך, מתקרבים מאזורים לתאונות בודדות ורואים תרשימים מקושרים. Interactive Hebrew dashboard and map of road accidents.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d94722'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='13' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#d94722"/><path d="M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="16" cy="13" r="2.5" fill="#fff"/></svg>
+  <h1>מפת תאונות הדרכים 2024</h1>
+  <label class="pick"><span>שאלה</span><select id="question"></select></label>
+  <label class="pick"><span>יישוב</span><input id="townPick" list="towns" placeholder="כל הארץ" autocomplete="off"><datalist id="towns"></datalist></label>
+  <label class="pick"><span>נתונים</span><select id="dataset"><option value="real">8,315 תאונות, 2024</option><option value="x10">מבחן פי 10 (נתונים מיוצרים)</option></select></label>
+  <button id="share" class="btn">העתקת קישור</button>
+</header>
+<div class="layout">
+  <aside aria-label="סינון והגדרות מפה">
+    <section>
+      <div class="sec"><h2>סינון</h2><button id="clear" class="link">ניקוי הכול</button></div>
+      <div id="filters"></div>
+    </section>
+    <section>
+      <h2>מפה</h2>
+      <h3>סוג תצוגה</h3>
+      <div class="tiles" id="type"></div>
+      <div id="levelBox"><h3>רמת פירוט</h3><div class="seg wrap" id="level"></div></div>
+      <div id="colorByBox"><h3>צבע הנקודות</h3><div class="seg" id="colorBy"></div></div>
+      <div id="classBox"><h3>חלוקה לדרגות צבע</h3><div class="seg" id="classing"></div><p class="hint" id="classHint"></p></div>
+      <div id="hexBox"><label class="range">רדיוס המשושה <output></output><input id="hexKm" type="range" min="0.5" max="10" step="0.5"></label></div>
+      <div id="radiusBox"><label class="range">גודל נקודה <output></output><input id="radius" type="range" min="1" max="8" step="0.5"></label></div>
+      <label class="range">אטימות <output></output><input id="opacity" type="range" min="0.2" max="1" step="0.05"></label>
+      <h3>מפת רקע</h3>
+      <div class="seg wrap" id="basemap"></div>
+    </section>
+    <section class="about">
+      <h2>על הנתונים</h2>
+      <p>תאונות דרכים עם נפגעים שנחקרו במשטרה בשנת 2024. מקור: הלשכה המרכזית לסטטיסטיקה.</p>
+      <p>אין בנתונים נפח תנועה או אוכלוסייה. לכן המפה מראה היכן יש יותר תאונות, ולא היכן מסוכן יותר לנסוע.</p>
+      <p>כשהמהירות המותרת לא ידועה, 76% מהתאונות קשות או קטלניות, לעומת 27% בשאר. החוסר קשור לחומרה, ולכן עדיף להשוות לפי שיעור הקטלניות.</p>
+    </section>
+  </aside>
+  <main>
+    <div class="top">
+      <div class="group"><h2>חומרה</h2><div id="severity" class="chips"></div></div>
+      <div class="group"><h2>מדד</h2><div id="measure" class="chips"></div></div>
+    </div>
+    <div id="active" class="active" aria-live="polite"></div>
+    <div class="views">
+      <section class="card mapcard">
+        <div class="cardhead"><h2 id="mapTitle"></h2><p id="mapSub"></p></div>
+        <div class="mapwrap">
+          <div id="map" dir="ltr"></div>
+          <div class="tools"><button id="box" class="btn">סימון מלבן</button><button id="inview" class="btn">סינון לפי התצוגה</button><button id="home" class="btn">כל הארץ</button></div>
+          <div id="detail" hidden></div>
+        </div>
+        <div id="legend"></div>
+      </section>
+      <section class="side">
+        <div class="tabs" role="tablist"><button role="tab" id="tabCharts" aria-selected="true">תרשימים</button><button role="tab" id="tabTable" aria-selected="false">טבלה</button></div>
+        <div id="charts">
+          <div class="card"><h2>מתי בשבוע</h2><p id="weekSub"></p><div id="week"></div><div id="weekLegend"></div></div>
+          <div class="card"><div class="cardrow"><h2>באילו נסיבות</h2><select id="breakdown" aria-label="פילוח לפי"></select></div><p id="breakSub"></p><div id="bars"></div><button id="more" class="link" hidden></button></div>
+          <div class="card"><h2>מתי בשנה</h2><p>תאונות בכל חודש לפי חומרה. לחיצה על חודש מסננת.</p><div id="months"></div></div>
+        </div>
+        <div id="table" class="card" hidden></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

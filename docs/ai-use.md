@@ -1,0 +1,11 @@
+# AI use log
+
+Tool: Claude (Anthropic). Add later prompts, and say in your own words what you accepted, changed or rejected and how you checked it.
+
+| Date | Prompt | What the AI produced | Your decision and check |
+|---|---|---|---|
+| 22 Dec 2026 | "This should be a map where you can fillter some data and visualize on car incidents", followed by links to the lecturer's four explorers and "here some visualizations that my lecturer did, I am aiming for something like that, also use those libs if neccesary Maplibre, decjl, D3" | The code, data preparation, English labels and design notes in this repository | *to fill in* |
+| 22 Dec 2026 | The two instruction PDFs: "I gave you more context of the project, what the lecturer asks and what we should do and focus on" | Scale test, reproducible links, design notes | *to fill in* |
+| 22 Dec 2026 | "take the brainstorming and try to implement something as a POC make sure UI is in hebrew, make an interactive use the insturctions and stick to them, make and interactive map that shows all the data and I can filter however I want' also make sure zoom in is possible" | Hebrew interface, numbered areas that split on zoom, filters for 32 columns, town picker | *to fill in* |
+
+Checks done by the AI: the number of accidents, fatal and serious, for every value of 31 columns was compared with a separate pandas count and matched, as did a combined filter.
