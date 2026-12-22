@@ -41,6 +41,7 @@ export const levelNow = () => (view.level !== 'auto' ? view.level : Object.keys(
 export const view = { type: 'areas', level: 'auto', colorBy: 'severity', measure: 'count', classing: 'quantile', hexKm: 3, radius: 2, opacity: 0.8, basemap: 'light' };
 export let legend = null; // read by the legend after each draw
 let map, overlay, handlers, plain = true; // plain: the outline is showing
+let placeLayers = []; // the basemap's own place names
 
 export function createMap(container, h) {
   handlers = h;
@@ -59,8 +60,16 @@ export function createMap(container, h) {
   let shown;
   map.on('zoom', () => { if (view.type === 'areas' && shown && levelNow() !== shown) { shown = levelNow(); draw(); } });
   map.on('moveend', () => { if (view.type === 'areas') { shown = levelNow(); draw(); } handlers.onMove?.(); });
+  map.on('style.load', showPlaceNames);
   setBasemap(view.basemap);
   return map;
+}
+
+// District names and the basemap's city names would print over each other, so
+// the basemap's names wait until the map is closer in.
+function showPlaceNames() {
+  const visibility = view.type === 'areas' && levelNow() === 'district' ? 'none' : 'visible';
+  for (const id of placeLayers) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
 }
 
 export async function setBasemap(name) {
@@ -79,6 +88,7 @@ export async function setBasemap(name) {
     if (view.basemap !== name) return; // another basemap was picked meanwhile
   }
   plain = style === OUTLINE;
+  placeLayers = style.layers.filter(l => l.type === 'symbol' && l['source-layer'] === 'place').map(l => l.id);
   map.setStyle(style, { diff: false });
   draw();
 }
@@ -274,6 +284,7 @@ function drawNear(ids, points) {
 // surroundings of a selected area stay visible.
 export function draw() {
   if (!overlay) return;
+  showPlaceNames();
   const ignore = view.type === 'towns' ? ['area', 'town'] : ['area'];
   const ids = [];
   for (let i = 0; i < N; i++) if (col.lon[i] !== null && passesExcept(i, ...ignore)) ids.push(i);
