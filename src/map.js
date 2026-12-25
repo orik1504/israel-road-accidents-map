@@ -52,7 +52,8 @@ export function createMap(container, h) {
   map.on('load', () => container.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   map.on('style.load', showPlaceNames);
   map.on('zoomend', draw);
-  map.on('mousemove', e => dotTip(e.originalEvent, map.getZoom() >= 11));
+  // The lens shows its own tooltips.
+  map.on('mousemove', e => { if (!e.originalEvent.target.closest?.('.lens')) dotTip(e.originalEvent, map.getZoom() >= 11); });
   map.on('mouseout', hideTip);
   loadStreets();
   return map;
