@@ -37,4 +37,7 @@ Smallest CIEDE2000 distance between two of the three classes: 17.9 with full col
 
 ## Scale test
 
-With 83,150 records, moving the lens one step took about 25 to 35 ms of computation in one automated run (drawing not measured). Generated copies make small gaps look certain, so only speed and readability should be judged from it.
+83,150 records: every real accident plus nine copies, moved by up to about 1 km and one hour. Moving the lens one step took about 25 to 40 ms of computation in one automated run (drawing not measured).
+
+- Whole country: still readable, and the areas above the country are the same. Four areas change from "no clear difference" to "below", and two that had too few accidents appear, because ten copies make small gaps look certain. Judge only speed and readability from it.
+- Town level: the orange dots cover the grey ones in cities, and very small towns pass the 20-accident limit, so their circles and names overlap. A higher limit or summed dots would be needed with real data of this size.

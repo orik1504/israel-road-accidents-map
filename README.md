@@ -11,6 +11,8 @@ An interactive map, in Hebrew, of the 8,315 road accidents with casualties that 
 
 ## Use it
 
+The same instructions, in Hebrew, are in the map under **איך משתמשים?**.
+
 - Pick a question: rain, darkness, pedestrians or head-on collisions. The factor is drawn in orange-brown over all the other accidents, which stay on the map in grey.
 - Drag the **lens** over the map. It shows the accidents under it one by one, and the card compares that place with the country. The handle resizes it. Arrow keys move it too.
 - Drag along the **ring** to choose the months or hours that are compared. Press the only chosen part again to clear it.

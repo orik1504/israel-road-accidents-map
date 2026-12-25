@@ -5,7 +5,7 @@ import { DIMENSIONS, label, naturalOrder } from './dimensions.js';
 import { QUESTIONS, FREE, RINGS } from './questions.js';
 import { state, role, inScope, country, onChange, update, ask, probe, tally, compare, interval, gap, differences, pct, num, hitName, scopeName, MIN } from './state.js';
 import { SCALE, HIT, REST, colourOf } from './palette.js';
-import { createMap, map, draw as drawMap, goHome, townPlace, newData } from './map.js';
+import { createMap, map, draw as drawMap, goHome, townPlace, newData, sizeKey } from './map.js';
 import { lens, pin, ids, km, within, setPin, createLens, moveTo, toggleLens, refresh, placeName } from './lens.js';
 
 const $ = id => document.getElementById(id);
@@ -39,7 +39,7 @@ function drawPanel() {
   $('scope').replaceChildren(el('span', '', `${state.ring === 'hour' ? 'שעות' : 'חודשים'} בהשוואה: `), el('b', '', scopeName()), ...(state.units.size ? [button(state.ring === 'hour' ? 'כל היממה' : 'כל השנה', () => update({ units: new Set() }), 'link')] : []),
     button(state.ring === 'hour' ? 'טבעת לפי חודש' : 'טבעת לפי שעה', () => update({ ring: state.ring === 'hour' ? 'month' : 'hour', units: new Set() }), 'link'));
 
-  $('scale').replaceChildren(el('h3', '', 'צבע העיגול: השיעור באזור לעומת הארץ'), el('div', 'steps', ...SCALE.map(s => { const d = el('div', '', el('i'), el('small', '', s.text)); d.firstChild.style.background = s.fill; return d; })), el('small', '', 'עיגול גדול יותר: יותר תאונות. נקודה גדולה עם מסגרת כהה: תאונה קטלנית.'));
+  $('scale').replaceChildren(el('h3', '', 'צבע העיגול: השיעור באזור לעומת הארץ'), el('div', 'steps', ...SCALE.map(s => { const d = el('div', '', el('i'), el('small', '', s.text)); d.firstChild.style.background = s.fill; return d; })), el('small', '', 'נקודה גדולה עם מסגרת כהה: תאונה קטלנית.'));
   $('note').textContent = q?.note ?? '';
   $('note').hidden = !q;
   $('free').value = q ? '' : state.dim;
@@ -98,6 +98,11 @@ function drawCard() {
   kids.push(el('div', 'acts', pin ? button('ביטול הנעיצה', () => { setPin(null); drawCard(); }, 'btn') : button('נעיצה להשוואה', () => { setPin({ lng: lens.lng, lat: lens.lat, km: km(), name: placeName() }); drawCard(); save(); }, 'btn')));
   $('card').replaceChildren(...kids);
 }
+function drawSizes() {
+  const key = sizeKey();
+  $('sizes').hidden = !key.length;
+  $('sizes').replaceChildren(el('span', '', 'תאונות בעיגול:'), ...key.map(k => { const i = el('i'); i.style.width = i.style.height = `${2 * k.r}px`; return el('span', 'size', i, el('small', '', num(k.n))); }));
+}
 // ---- wiring -----------------------------------------------------------------
 function openQuestion(k) {
   const q = QUESTIONS[k];
@@ -128,7 +133,7 @@ function load() {
   refresh();
 }
 
-createMap($('map'), { onArea: ([lng, lat]) => moveTo(lng, lat), onDraw: () => refresh() });
+createMap($('map'), { onArea: ([lng, lat]) => moveTo(lng, lat), onDraw: () => { drawSizes(); refresh(); } });
 createLens(() => { drawCard(); saveSoon(); });
 onChange(() => { drawPanel(); drawMap(); });
 map.on('moveend', saveSoon);
@@ -139,6 +144,8 @@ $('dataset').onchange = e => { setDataset(e.target.value); newData(); update(); 
 $('towns').append(...Object.values(TOWNS).sort((a, b) => a.localeCompare(b, 'he')).map(t => new Option(t)));
 $('town').onchange = e => { const pos = townPlace(e.target.value.trim()); if (!pos) return; e.target.value = ''; moveTo(...pos); map.easeTo({ center: pos, zoom: Math.max(map.getZoom(), 11.7) }); };
 $('home').onclick = goHome;
+$('howOpen').onclick = () => $('how').showModal();
+$('how').onclick = e => { if (e.target === $('how')) $('how').close(); };
 $('lensToggle').onclick = () => {
   if (!lens.on && !map.getBounds().contains([lens.lng, lens.lat])) { const c = map.getCenter(); Object.assign(lens, { lng: c.lng, lat: c.lat }); }
   toggleLens(!lens.on);

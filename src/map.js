@@ -71,6 +71,13 @@ async function loadStreets() {
 function showPlaceNames() {
   for (const id of placeLayers) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', level() ? 'none' : 'visible');
 }
+// Example circles for the legend, in the sizes used right now.
+const radius = (n, top) => 15 + 17 * Math.sqrt(n / top);
+export function sizeKey() {
+  if (!cells.length) return [];
+  const top = Math.max(...cells.map(c => c.t.n)), round = v => { const p = 10 ** Math.floor(Math.log10(v)); return Math.floor(v / p) * p; };
+  return [...new Set([Math.max(MIN, round(top / 10)), round(top)])].map(n => ({ n, r: radius(n, top) }));
+}
 export const goHome = () => map.fitBounds(HOME, { padding: PAD(), duration: 0 });
 export const newData = () => { places = new Map(); };
 
@@ -154,7 +161,7 @@ function drawAreas() {
   const top = Math.max(...cells.map(c => c.t.n));
   for (const c of cells) {
     const p = map.project(c.pos);
-    Object.assign(c, { r: 15 + 17 * Math.sqrt(c.t.n / top), ax: p.x, ay: p.y, x: p.x, y: p.y });
+    Object.assign(c, { r: radius(c.t.n, top), ax: p.x, ay: p.y, x: p.x, y: p.y });
   }
   forceSimulation(cells).force('x', forceX(c => c.ax).strength(0.15)).force('y', forceY(c => c.ay).strength(0.15)).force('hit', forceCollide(c => c.r + 10).iterations(4)).stop().tick(160);
   for (const c of cells) {

@@ -18,6 +18,7 @@
   <div id="codes" class="codes"></div>
   <p id="scope" class="scope"></p>
   <div id="scale"></div>
+  <div id="sizes" class="sizes"></div>
   <details id="why" open><summary id="whyTitle"></summary><div id="diff"></div></details>
   <p id="note" class="note"></p>
   <details id="more"><summary>גורם אחר, נתונים וקישור</summary>
@@ -33,10 +34,26 @@
   <input id="town" list="towns" placeholder="העדשה ליישוב…" aria-label="העברת העדשה ליישוב" autocomplete="off"><datalist id="towns"></datalist>
   <button id="home" class="btn">כל הארץ</button>
   <button id="lensToggle" class="btn"></button>
+  <button id="howOpen" class="btn">איך משתמשים?</button>
 </div>
 
 <section id="card" aria-label="מה יש בעדשה"></section>
 <p id="hint">גוררים את העדשה על המפה. גרירה לאורך הטבעת בוחרת <span id="hintUnit"></span>.</p>
+<dialog id="how" aria-labelledby="howTitle">
+  <h2 id="howTitle">איך משתמשים במפה</h2>
+  <ol>
+    <li><b>בוחרים שאלה</b> למעלה בצד ימין. התאונות שהשאלה עוסקת בהן נצבעות בכתום, וכל השאר נשארות באפור.</li>
+    <li><b>קוראים את העיגולים.</b> המספר הוא חלקן של התאונות המסומנות באזור, והצבע משווה אותו לכל הארץ. לחיצה על עיגול מעבירה אליו את העדשה.</li>
+    <li><b>גוררים את העדשה</b> למקום שמעניין אתכם. הידית שעל שפתה משנה את גודלה. הכרטיס משמאל משווה את המקום לכל הארץ.</li>
+    <li><b>גוררים לאורך הטבעת</b> כדי להשוות רק חלק מהשעות או מהחודשים. לחיצה על חלק אחד בוחרת רק אותו, ולחיצה נוספת מבטלת.</li>
+    <li><b>לוחצים על שורות במקרא</b> כדי להוסיף סוג תאונות להדגשה או להוריד אותו.</li>
+    <li><b>נועצים מקום</b> בכפתור שבכרטיס, ואז גוררים את העדשה למקום אחר כדי להשוות ביניהם.</li>
+    <li><b>מתקרבים</b> עם הגלגלת: מנפות ליישובים, ומשם לתאונות עצמן. מעבר עם העכבר מעל תאונה מציג את פרטיה.</li>
+  </ol>
+  <div class="ringkey"><svg viewBox="0 0 70 60" width="70" height="60" aria-hidden="true"><path d="M10 54V22H34V54Z" fill="#bdbdbd"/><path d="M10 54V40H34V54Z" fill="#d95f0e"/><path d="M4 31H40" stroke="#2b2826" stroke-width="2"/></svg>
+  <p><b>עמודה בטבעת:</b> האפור הוא כל התאונות בעדשה בשעה או בחודש הזה, והכתום הוא התאונות המסומנות מתוכן. הקו השחור מראה כמה תאונות היו צפויות לפי הדפוס של כל הארץ.</p></div>
+  <form method="dialog"><button class="btn">סגירה</button></form>
+</dialog>
 <div id="tip" hidden></div>
 <script type="module" src="/src/main.js"></script>
 </body>
