@@ -19,15 +19,15 @@ The first version had 32 filters beside the map, and a filter hid everything els
 
 | Choice | Why | Cost, and alternatives to sketch |
 |---|---|---|
-| Red factor over light grey rest | Context stays; the two differ in lightness as well as hue, so they separate for colour-blind viewers too | Dots overlap in cities. Alternative: hide the rest (loses the comparison) |
-| Diverging colour around the country's share, white for "no clear difference" | The country's share is a meaningful middle. ColorBrewer RdBu, 5 classes, is marked colour-blind safe and is in the course's colour lecture | Needs explaining. Alternative: sequential count map (shows mostly where people are) |
+| Orange-brown factor over light grey rest | Context stays; the two differ in lightness as well as hue, so they separate for colour-blind viewers too | Dots overlap in cities. Alternative: hide the rest (loses the comparison) |
+| Three ordered classes, light to dark: below the country, no clear difference, above | Ordered classes suit a sequential scheme, and lightness carries the order. ColorBrewer YlOrBr, 3 classes, colour-blind safe | It does not show how far above or below; the number on the circle and the card do. Alternative: a diverging scheme (RdBu), which marks the country's share as a midpoint and was tried first |
 | Lens with detail inside, summaries outside | Focus and context in one view | The ring covers what is right around the lens. Alternative: two maps side by side |
 | Ring of hours or months | Time is cyclic, and the ring can be dragged to select | Length on a circle is harder to compare than aligned bars. Alternative: bar chart below the map |
 | Aligned bars and intervals in the card | Precise comparison needs a common baseline | Takes the eye off the map |
 
 ## Colour check
 
-Smallest CIEDE2000 distance between any two of the five classes: 20.3 with full colour vision, 16.6 protanopia, 19.6 deuteranopia, 24.1 tritanopia (simulated, Machado model). Lightness falls from the middle towards both ends in every case. Without any colour the two ends look alike, so each circle also carries its number. Fatal accidents are marked by size and a dark ring, not by colour. The controls use no hue, so colour always means data.
+Smallest CIEDE2000 distance between two of the three classes: 17.9 with full colour vision, 15.5 protanopia, 14.0 deuteranopia, 18.9 tritanopia (simulated, Machado model). Lightness falls at every step in all four. Highlighted dots against grey: 28 or more in all four. Black text on the circles has a contrast of at least 5.6. Fatal accidents are marked by size and a dark ring, not by colour. The controls use no hue, so colour always means data.
 
 ## Limits
 

@@ -166,9 +166,9 @@ function drawAreas() {
       Object.assign(line.style, { width: `${Math.hypot(c.dx, c.dy)}px`, transform: `rotate(${Math.atan2(-c.dy, -c.dx)}rad)` });
       el.append(line);
     }
-    b.type = 'button'; b.textContent = pct(v.p); if (!v.side) b.className = 'same';
+    b.type = 'button'; b.textContent = pct(v.p);
     b.setAttribute('aria-label', `${name}: ${pct(v.p)} ${hitName()}`);
-    Object.assign(b.style, { width: `${2 * c.r}px`, height: `${2 * c.r}px`, background: tone.fill, color: tone.ink });
+    Object.assign(b.style, { width: `${2 * c.r}px`, height: `${2 * c.r}px`, background: tone.fill });
     b.onpointermove = e => { e.stopPropagation(); showTip(e, name, [[`${num(c.t.hit)} מתוך ${num(c.t.n)}`, hitName()], [pct(country.hit / country.n), 'בכל הארץ'], ['', v.side ? `${v.side > 0 ? 'גבוה' : 'נמוך'} מהארץ מעבר למקריות` : 'אין הבדל ברור מהארץ']]); };
     b.onpointerleave = hideTip;
     b.onclick = e => { e.stopPropagation(); handlers.onArea(c.pos); };

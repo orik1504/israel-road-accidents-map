@@ -81,7 +81,7 @@ function drawCard() {
   else {
     const verdict = v.side ? (v.ratio >= 1.5 ? `פי ${v.ratio.toFixed(1)} מהשיעור בארץ` : v.side > 0 ? 'גבוה מהשיעור בארץ' : 'נמוך מהשיעור בארץ') : 'אין הבדל ברור מהארץ';
     const tone = colourOf(v), tag = el('span', 'tag', verdict);
-    Object.assign(tag.style, { background: tone.fill, color: tone.ink });
+    Object.assign(tag.style, { background: tone.fill });
     kids.push(el('p', 'big', el('b', '', pct(v.p)), ` ${ofWhat()} כאן היו ${hitName()}`), tag);
     const rows = [bar('בעדשה', t, 'here'), pin && bar(pin.name, tally(within(pin.lng, pin.lat, pin.km)), 'pinned'), bar('בארץ', country, 'all')].filter(Boolean), top = Math.max(...rows.map(r => r.ci[1]));
     kids.push(el('div', 'bars', ...rows.map(r => {

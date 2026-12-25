@@ -11,7 +11,7 @@ An interactive map, in Hebrew, of the 8,315 road accidents with casualties that 
 
 ## Use it
 
-- Pick a question: rain, darkness, pedestrians or head-on collisions. The factor is drawn in red over all the other accidents, which stay on the map in grey.
+- Pick a question: rain, darkness, pedestrians or head-on collisions. The factor is drawn in orange-brown over all the other accidents, which stay on the map in grey.
 - Drag the **lens** over the map. It shows the accidents under it one by one, and the card compares that place with the country. The handle resizes it. Arrow keys move it too.
 - Drag along the **ring** to choose the months or hours that are compared. Press the only chosen part again to clear it.
 - Press lines in the **legend** to add or remove categories from the highlight.
@@ -21,7 +21,7 @@ An interactive map, in Hebrew, of the 8,315 road accidents with casualties that 
 ## How the numbers are made
 
 - *Share* = highlighted accidents / accidents where the attribute is known, within the chosen months or hours.
-- An area is coloured only when its share differs from the country's by more than chance gives 95% of the time (z test of one share, |z| ≥ 1.96) and it has at least 20 accidents. With many areas, about one in 20 can be coloured by chance.
+- An area counts as above or below the country only when its share differs from the country's by more than chance gives 95% of the time (z test of one share, |z| ≥ 1.96) and it has at least 20 accidents. With many areas, about one in 20 can be marked by chance.
 - The thin line on a bar is a 95% Wilson interval.
 - "What else stands out" lists the clearest gap of each attribute, only when z > 3.
 - Derived attributes (`src/data.js`): *wet* = rain reported, or wet road; *dark* = night accidents with known lighting, split by whether lights worked; *ped* and *headon* split those accident types by crossing place and road layout.
@@ -42,4 +42,4 @@ The first version, with filters beside the map, is commit `83c7a42`.
 
 - Accidents, codebook and dictionary: Israel Central Bureau of Statistics (CBS), file H20241331. Locality names follow the CBS locality list, in common spelling.
 - Outline: Natural Earth through `world-atlas`. Streets: OpenFreeMap (OpenMapTiles, OpenStreetMap contributors), no key needed.
-- Colours: ColorBrewer RdBu, five classes, unchanged.
+- Colours: ColorBrewer YlOrBr, three classes, unchanged.

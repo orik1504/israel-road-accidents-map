@@ -9,6 +9,7 @@ Tool: Claude (Anthropic). Add later prompts, and say in your own words what you 
 | 22 Dec 2026 | "take the brainstorming and try to implement something as a POC make sure UI is in hebrew, make an interactive use the insturctions and stick to them, make and interactive map that shows all the data and I can filter however I want' also make sure zoom in is possible" | Hebrew interface, numbered areas that split on zoom, filters for 32 columns, town picker | *to fill in* |
 | 25 Dec 2026 | After talking with the lecturer: focus on the why, choose better questions, controls on the map itself, and keep the context of all accidents, "for example whether rain or weather is a significant factor" (translated, shortened) | Four questions, the lens with its ring, comparison with the country, this rewrite of the code | *to fill in* |
 | 25 Dec 2026 | Follow the colour lecture and use its colours, colour-blind safe (translated) | ColorBrewer RdBu instead of the darkened PuOr, lighter grey, simulated colour-vision check | *to fill in* |
+| 25 Dec 2026 | Link to ColorBrewer, sequential YlOrBr with 3 classes: use the colours from there, they also suit colour-blind people (translated) | The three YlOrBr colours, and three ordered classes instead of a diverging scale | *to fill in* |
 
 Checks done by the AI: the number of accidents, fatal and serious, for every value of 31 columns was compared with a separate pandas count and matched, as did a combined filter.
 
