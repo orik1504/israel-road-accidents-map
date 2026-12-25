@@ -13,9 +13,10 @@ Tool: Claude (Anthropic). Add later prompts, and say in your own words what you 
 | 25 Dec 2026 | Make the map and the report match what the lecturer asked for (translated) | Instructions window, size legend, prototypes of alternatives, distribution charts, scale-test comparison, rewritten report draft | *to fill in* |
 | 25 Dec 2026 | A link to Nir Smilga's election map as an example of a good site: the implementation, the look and the interactivity (translated, shortened) | Top bar, folding panel, choosing an area, linked chart of all areas, Heebo font | *to fill in* |
 | 25 Dec 2026 | The 2023 file, and a request to check whether it fits the 2024 data and can go on the site (translated, shortened) | Comparison of the two files, a choice of year, and the other year's share in the lens card and the chart | *to fill in* |
+| 25 Dec 2026 | The 2020, 2021 and 2022 files, and a request to check whether they suit the visualization (translated, shortened) | Comparison of the five files, a choice of any year or all, and every year's share in the lens card and the chart | *to fill in* |
 
 Checks done by the AI: the number of accidents, fatal and serious, for every value of 31 columns was compared with a separate pandas count and matched, as did a combined filter.
 
 Second version: the shares of the rain question by sub-district, the darkness question by sub-district, pedestrians in four towns, and one lens position were compared with a separate pandas count and matched.
 
-Third version: the 2023 file was compared with the 2024 file (columns, codes, coordinates, missing values), and the shares of all four questions were counted per sub-district for both years with pandas.
+Third version: the 2023 file was compared with the 2024 file (columns, codes, coordinates, missing values), and the shares of all four questions were counted per sub-district with pandas, first for these two years and then for 2020 to 2024.

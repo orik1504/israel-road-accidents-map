@@ -12,9 +12,11 @@ small { font-size: 13px; color: var(--mute); }
 #map { position: absolute; inset: var(--top) 0 0; }
 #top { position: absolute; inset: 0 0 auto; height: var(--top); z-index: 6; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--line); }
 .brand { flex: 0 0 auto; } .brand h1 { font-size: 19px; font-weight: 800; line-height: 1.15; } .brand p { font-size: 13px; color: var(--mute); }
-#top #years button { padding-inline: 12px; }
+#top #years button { padding-inline: 9px; }
 #top #tabs { margin-inline: auto; }
-.repeat { font-size: 13px; margin-top: 7px; } .then, .cols em { padding: 1px 7px; border-radius: 99px; border: 1px solid #0003; font-style: normal; font-weight: 500; color: #000; } .cols em { font-size: 12px; padding: 0 6px; }
+.repeat { font-size: 13px; }
+.years { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 5px 0; text-align: center; } .years small { display: block; } .years b { display: block; padding: 2px 0; border: 1px solid #0003; border-radius: 6px; font-size: 12px; font-weight: 500; color: #000; } .years .on b { outline: 2px solid var(--ink); } .years .on small { font-weight: 700; color: var(--ink); }
+.cols em { display: flex; gap: 1px; justify-content: center; } .cols em i { width: 9px; height: 12px; border: 1px solid #0004; } b.few, .cols i.few { background: #fff; border-style: dashed; }
 #more .check { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--ink); }
 .actions { flex: 0 0 auto; display: flex; justify-content: flex-end; gap: 6px; }
 
@@ -69,7 +71,7 @@ select, .tools input { padding: 7px 9px; border: 1px solid var(--line); border-r
 .chip { position: absolute; z-index: 4; top: calc(var(--top) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; padding: 7px 14px; border: 1px solid var(--deep); border-radius: 99px; background: #fff; box-shadow: 0 1px 6px #0003; } .chip .x { font-size: 18px; line-height: 1; margin-inline-start: 6px; }
 #cmp { position: absolute; z-index: 5; bottom: 12px; left: 12px; right: 342px; padding: 10px 14px 8px; background: #fffffff5; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 12px #0002; }
 #cmp .head { justify-content: flex-start; } #cmp .head h2 { font-size: 15px; } #cmp .head small { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.plot { display: flex; position: relative; } .yr { position: absolute; right: 0; bottom: 12px; font-size: 13px; font-weight: 700; color: var(--ink); } .plot > svg { flex: none; } .plot text { font: 12px var(--font); fill: var(--mute); text-anchor: end; direction: ltr; } .scroll { overflow-x: auto; flex: 1; } .cols { position: relative; display: flex; } .cols .grid { position: absolute; inset: 0 0 auto; pointer-events: none; } .grid .tick { stroke: #ebe7e3; } .grid .all { stroke: var(--ink); stroke-dasharray: 5 4; }
+.plot { display: flex; position: relative; } .yr { position: absolute; right: 0; bottom: 4px; width: 40px; font-size: 11px; line-height: 1.1; color: var(--ink); } .plot > svg { flex: none; } .plot text { font: 12px var(--font); fill: var(--mute); text-anchor: end; direction: ltr; } .scroll { overflow-x: auto; flex: 1; } .cols { position: relative; display: flex; } .cols .grid { position: absolute; inset: 0 0 auto; pointer-events: none; } .grid .tick { stroke: #ebe7e3; } .grid .all { stroke: var(--ink); stroke-dasharray: 5 4; }
 .cols button { position: relative; flex: none; width: 62px; border: 0; padding: 0 0 4px; background: none; border-radius: 7px; text-align: center; line-height: 1.15; } .cols button:hover, .cols .on { background: #0000000d; } .cols .on span { text-decoration: underline; text-underline-offset: 3px; } .cols button svg { display: block; } .cols b { display: block; font-size: 13px; } .cols span { display: block; font-size: 12px; min-height: 28px; } .ci { stroke: var(--ink); stroke-width: 2; } .cols circle { stroke: var(--ink); stroke-width: 1.2; }
 .cmp #hint { display: none; } .cmp .maplibregl-ctrl-bottom-left { bottom: 242px; } .cmp #card { max-height: calc(100% - var(--top) - 320px); }
 .bubble button { position: absolute; transform: translate(-50%, -50%); border: 1.5px solid #6b625a; border-radius: 50%; padding: 0; color: #000; font-weight: 700; font-size: 13px; line-height: 1; box-shadow: 0 1px 4px #0005; } .bubble button:hover { border-color: var(--ink); }
@@ -99,5 +101,6 @@ select, .tools input { padding: 7px 9px; border: 1px solid var(--line); border-r
   #panel { order: 2; } #cmp { order: 1; }
   #panel, #card, #cmp { position: static; width: auto; max-height: none; border-radius: 0; box-shadow: none; border-inline: 0; } #cmp .head { flex-wrap: wrap; } .cmp #card { max-height: none; } .cmp .maplibregl-ctrl-bottom-left { bottom: 0; } #hint { display: none; }
 }
-@media (max-width: 760px) { #top .tabs button { padding-inline: 9px; white-space: nowrap; font-size: 14px; } }
+@media (max-width: 760px) { #top .tabs button { padding-inline: 7px; white-space: nowrap; font-size: 14px; } }
 #years button { flex: none; }
+@media (min-width: 761px) and (max-width: 1320px) { .tabs button { white-space: nowrap; } #top #years button { padding-inline: 6px; } #top #tabs button { padding-inline: 8px; font-size: 14px; } }

@@ -1,10 +1,10 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { col, N, TOWNS, YEARS, dataset, other, setDataset } from './data.js';
+import { col, N, TOWNS, YEARS, dataset, setDataset } from './data.js';
 import { DIMENSIONS, label, naturalOrder } from './dimensions.js';
 import { QUESTIONS, FREE, RINGS } from './questions.js';
-import { state, role, inScope, country, onChange, update, ask, probe, tally, compare, otherYear, interval, gap, differences, pct, num, hitName, scopeName, MIN } from './state.js';
-import { SCALE, HIT, REST, colourOf, verdict as sideText } from './palette.js';
+import { state, role, inScope, country, onChange, update, ask, probe, tally, compare, perYear, repeats, interval, gap, differences, pct, num, hitName, scopeName, MIN } from './state.js';
+import { SCALE, HIT, REST, colourOf } from './palette.js';
 import { createMap, map, draw as drawMap, goHome, townPlace, newData, sizeKey, focus, setFocus, flyToFocus, areaRows, inFocus, markArea } from './map.js';
 import { drawCompare } from './compare.js';
 import { lens, pin, ids, km, setKm, within, circle, setPin, createLens, moveTo, toggleLens, refresh, placeName } from './lens.js';
@@ -91,11 +91,14 @@ function drawCard() {
       Object.assign(track.children[1].style, { insetInlineStart: `${(100 * r.ci[0]) / top}%`, width: `${(100 * (r.ci[1] - r.ci[0])) / top}%` });
       return el('div', 'row', el('span', '', r.name), track, el('small', '', `${pct(r.p)} · ${num(r.t.hit)}/${num(r.t.n)}`));
     })), el('small', '', 'הקו הדק: טווח אי-הוודאות (95%).'));
-    const then = otherYear(circle(lens.lng, lens.lat, radius));
-    if (then) {
-      const chip = el('b', 'then', then.few ? 'מעט מדי תאונות' : pct(then.p));
-      if (!then.few) chip.style.background = colourOf(then).fill;
-      kids.push(el('p', 'repeat', `אותו מקום ב-${then.year}: `, chip, then.few ? '' : ` ${sideText(then)}`));
+    const near = circle(lens.lng, lens.lat, radius), history = perYear((c, i) => (near(c, i) ? 1 : null));
+    if (history) {
+      const years = history(1);
+      kids.push(el('h3', '', 'אותו מקום בכל שנה'), el('div', 'years', ...years.map(v => {
+        const chip = el('b', v.few ? 'few' : '', v.few ? 'מעט' : pct(v.p));
+        if (!v.few) chip.style.background = colourOf(v).fill;
+        return el('span', String(v.year) === dataset ? 'on' : '', el('small', '', v.year), chip);
+      })), el('p', 'repeat', repeats(years)));
     }
     const nr = t.n - t.hit;
     if (state.dim !== 'severity') kids.push(el('p', 'fatal', t.hit >= MIN && nr >= MIN ? `קטלניות: ${t.hitFatal} מתוך ${t.hit} המסומנות (${pct(t.hitFatal / t.hit)}), ${t.restFatal} מתוך ${num(nr)} האחרות (${pct(t.restFatal / nr)}).` : `קטלניות: ${t.hitFatal} מהמסומנות, ${t.restFatal} מהאחרות. מעט מדי להשוואה.`));
@@ -107,11 +110,11 @@ function drawCard() {
 }
 // Which year is shown, and the counts that go with it.
 function drawYears() {
-  $('years').replaceChildren(...[...YEARS.map(y => [String(y), String(y)]), ['both', 'שתי השנים']].map(([k, name]) => { const b = button(name, () => showData(k), k === dataset ? 'on' : ''); b.setAttribute('aria-pressed', k === dataset); return b; }));
+  $('years').replaceChildren(...[...YEARS.map(y => [String(y), String(y)]), ['all', 'כל השנים']].map(([k, name]) => { const b = button(name, () => showData(k), k === dataset ? 'on' : ''); b.setAttribute('aria-pressed', k === dataset); return b; }));
   $('dataset').checked = dataset === 'x10';
   let lost = 0, centre = 0;
   for (let i = 0; i < N; i++) { if (col.lon[i] === null) lost++; if (col.precision[i] === 2) centre++; }
-  $('count').textContent = `${num(N)} תאונות עם נפגעים, ${dataset === 'x10' ? 'נתונים מיוצרים' : dataset === 'both' ? YEARS.join(' ו-') : dataset}`;
+  $('count').textContent = `${num(N)} תאונות עם נפגעים, ${dataset === 'x10' ? 'נתונים מיוצרים' : dataset === 'all' ? `${YEARS[0]} עד ${YEARS.at(-1)}` : dataset}`;
   $('gaps').textContent = `ל-${num(lost)} תאונות אין מיקום: הן נספרות במספרים הארציים ולא מופיעות על המפה. ${num(centre)} תאונות מסומנות במרכז היישוב שלהן.`;
 }
 function drawFocus() {
@@ -167,7 +170,8 @@ let timer;
 const saveSoon = () => { clearTimeout(timer); timer = setTimeout(save, 250); };
 function load() {
   const p = new URLSearchParams(location.hash.slice(1)), nums = k => (p.get(k) ?? '').split('_').filter(Boolean).map(Number);
-  if (['2023', 'both', 'x10'].includes(p.get('d'))) setDataset(p.get('d'));
+  const d = p.get('d') === 'both' ? 'all' : p.get('d'); // 'both' is from links made when there were two years
+  if ([...YEARS.map(String), 'all', 'x10'].includes(d)) setDataset(d);
   drawYears();
   const [dim, code] = (p.get('a') ?? '').split('_');
   if (['subdistrict', 'town'].includes(dim)) { setFocus(dim, +code); drawFocus(); }

@@ -1,6 +1,6 @@
 // What is highlighted, which part of the year or day is compared, and the
 // numbers behind every view.
-import { col, N, other } from './data.js';
+import { col, N, YEARS, byYear, dataset } from './data.js';
 import { DIMENSIONS, label } from './dimensions.js';
 import { QUESTIONS, PROFILE, RINGS } from './questions.js';
 
@@ -12,6 +12,7 @@ export const onChange = fn => listeners.push(fn);
 export let role = new Uint8Array(N);
 export let inScope = new Uint8Array(N);
 export let country;
+let yearRoles = [], yearCountry = [];
 
 export function update(patch = {}) {
   Object.assign(state, patch);
@@ -22,6 +23,11 @@ export function update(patch = {}) {
     role[i] = !inScope[i] || v[i] === none ? 0 : codes.has(v[i]) ? 2 : 1;
   }
   country = tally(everyone());
+  yearRoles = YEARS.map(y => {
+    const c = byYear[y], w = c[state.dim], m = c[state.ring];
+    return Uint8Array.from(w, (x, i) => ((units.size && !units.has(m[i])) || x === none ? 0 : codes.has(x) ? 2 : 1));
+  });
+  yearCountry = yearRoles.map(r => { const t = { n: 0, hit: 0 }; for (const x of r) if (x) { t.n++; if (x === 2) t.hit++; } return t; });
   listeners.forEach(fn => fn());
 }
 export function ask(q) {
@@ -50,17 +56,30 @@ export function compare(t, all = country) {
   const z = (p - p0) / Math.sqrt((p0 * (1 - p0)) / t.n);
   return { p, side: Math.abs(z) < 1.96 || !p0 ? 0 : Math.sign(z), ratio: p / p0 };
 }
-// The same place and the same question in the other year, against that year's country.
-export function otherYear(inPlace) {
-  if (!other) return null;
-  const c = other.col, v = c[state.dim], none = DIMENSIONS[state.dim].none, unit = c[state.ring], here = { n: 0, hit: 0 }, all = { n: 0, hit: 0 };
-  for (let i = 0; i < v.length; i++) {
-    if (v[i] === none || (state.units.size && !state.units.has(unit[i]))) continue;
-    const hit = state.codes.has(v[i]) ? 1 : 0;
-    all.n++; all.hit += hit;
-    if (inPlace(c, i)) { here.n++; here.hit += hit; }
-  }
-  return { year: other.year, t: here, ...compare(here, all) };
+// The same question in every year, each year against its own country: does a
+// place stand out again and again, or only once? keyOf names the place of an
+// accident, or gives null when it is in none.
+export function perYear(keyOf) {
+  if (dataset === 'x10') return null;
+  const places = new Map();
+  YEARS.forEach((year, y) => {
+    const c = byYear[year], r = yearRoles[y];
+    for (let i = 0; i < r.length; i++) {
+      if (!r[i]) continue;
+      const k = keyOf(c, i);
+      if (k === null) continue;
+      if (!places.has(k)) places.set(k, YEARS.map(() => ({ n: 0, hit: 0 })));
+      const t = places.get(k)[y];
+      t.n++; if (r[i] === 2) t.hit++;
+    }
+  });
+  return k => (places.get(k) ?? YEARS.map(() => ({ n: 0, hit: 0 }))).map((t, y) => ({ year: YEARS[y], ...t, ...compare(t, yearCountry[y]) }));
+}
+export function repeats(years) {
+  const seen = years.filter(v => !v.few), count = side => seen.filter(v => v.side === side).length, up = count(1), down = count(-1);
+  if (seen.length < 2) return 'מעט מדי תאונות כדי להשוות בין שנים.';
+  if (!up && !down) return `אין הבדל ברור מהארץ באף אחת מ-${seen.length} השנים.`;
+  return `${[up && `גבוה מהארץ ב-${up}`, down && `נמוך מהארץ ב-${down}`].filter(Boolean).join(', ')} מתוך ${seen.length} שנים.`;
 }
 // 95% Wilson interval of a share
 export function interval(k, n) {

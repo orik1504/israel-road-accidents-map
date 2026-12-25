@@ -2,11 +2,10 @@
 import raw from './generated/accidents.json';
 import { DIMENSIONS } from './dimensions.js';
 
-export const YEARS = [2023, 2024];
+export const YEARS = [...new Set(raw.columns.year)].sort();
 export let N;
 export let col;
-export let dataset; // '2023', '2024', 'both' or 'x10'
-export let other = null; // the year that is not shown, to check whether a pattern repeats
+export let dataset; // a year, 'all' or 'x10'
 
 for (const code of new Set(raw.columns.town)) DIMENSIONS.town.values[code] = code === 0 ? 'מחוץ ליישוב' : raw.towns[code] ?? `יישוב קטן (סמל ${code})`;
 for (const [dim, names] of Object.entries(raw.labels)) Object.assign(DIMENSIONS[dim].values, names);
@@ -22,12 +21,12 @@ function derive(c) {
   return c;
 }
 
-// Each year on its own, both together, or the scale test.
+// Each year on its own, all together, or the scale test.
 const pick = keep => {
   const at = Array.from({ length: raw.n }, (_, i) => i).filter(i => keep(raw.columns.year[i]));
   return Object.fromEntries(Object.entries(raw.columns).map(([k, v]) => [k, at.map(i => v[i])]));
 };
-const byYear = Object.fromEntries(YEARS.map(y => [y, derive(pick(v => v === y))]));
+export const byYear = Object.fromEntries(YEARS.map(y => [y, derive(pick(v => v === y))]));
 
 // Scalability test: ten generated accidents per real one of 2024. Every copy keeps
 // the attributes of its original (so shares stay realistic) but moves up to about
@@ -49,7 +48,6 @@ function tenTimes() {
 export function setDataset(name) {
   dataset = name;
   col = byYear[name] ?? (name === 'x10' ? tenTimes() : derive(pick(() => true)));
-  other = byYear[name] ? { year: YEARS.find(y => String(y) !== name), col: byYear[YEARS.find(y => String(y) !== name)] } : null;
   N = col.id.length;
 }
 setDataset('2024');

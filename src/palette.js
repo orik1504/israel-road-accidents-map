@@ -11,5 +11,4 @@ export const SCALE = [
   { side: 1, fill: '#d95f0e', text: 'גבוה מהארץ' },
 ];
 export const colourOf = c => SCALE[c.side + 1];
-export const verdict = c => (c.side ? `${c.side > 0 ? 'גבוה' : 'נמוך'} מהארץ` : 'אין הבדל ברור מהארץ');
 export const rgb = (hex, a = 255) => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16)).concat(a);

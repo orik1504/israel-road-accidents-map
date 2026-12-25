@@ -1,7 +1,7 @@
 """Turn the CBS accident files into the compact JSON that the web app loads.
 
-Input : data/raw/h20231331data.csv, h20241331data.csv  (CBS, "accidents with casualties")
-Output: src/generated/accidents.json (one array per column, both years, with a year column)
+Input : data/raw/h<year>133<edition>data.csv, 2020 to 2024  (CBS, "accidents with casualties")
+Output: src/generated/accidents.json (one array per column, all years, with a year column)
 
 What it does
   * converts coordinates from the Israel Transverse Mercator grid (EPSG:2039) to WGS84
@@ -19,9 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "generated"
 OUT.mkdir(parents=True, exist_ok=True)
 
-# The two files have the same columns, codes and grid.
-YEARS = (2023, 2024)
-files = [pd.read_csv(ROOT / f"data/raw/h{y}1331data.csv", encoding="utf-8-sig", low_memory=False) for y in YEARS]
+# The files have the same columns, codes and grid.
+files = [pd.read_csv(p, encoding="utf-8-sig", low_memory=False) for p in sorted((ROOT / "data/raw").glob("h20*data.csv"))]
 assert all(list(f.columns) == list(files[0].columns) for f in files)
 df = pd.concat(files, ignore_index=True)
 
