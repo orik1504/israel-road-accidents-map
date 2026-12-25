@@ -1,6 +1,6 @@
 // What is highlighted, which part of the year or day is compared, and the
 // numbers behind every view.
-import { col, N } from './data.js';
+import { col, N, other } from './data.js';
 import { DIMENSIONS, label } from './dimensions.js';
 import { QUESTIONS, PROFILE, RINGS } from './questions.js';
 
@@ -44,11 +44,23 @@ export function tally(ids) { const t = tallyInit(); for (const i of ids) addTo(t
 // How far a place is from the country. Below MIN accidents, or when the gap is
 // within what chance alone gives 95% of the time, it counts as "no clear difference".
 export const MIN = 20;
-export function compare(t) {
-  const p0 = country.hit / country.n, p = t.hit / t.n;
+export function compare(t, all = country) {
+  const p0 = all.hit / all.n, p = t.hit / t.n;
   if (t.n < MIN) return { p, few: true, side: 0, ratio: null };
   const z = (p - p0) / Math.sqrt((p0 * (1 - p0)) / t.n);
   return { p, side: Math.abs(z) < 1.96 || !p0 ? 0 : Math.sign(z), ratio: p / p0 };
+}
+// The same place and the same question in the other year, against that year's country.
+export function otherYear(inPlace) {
+  if (!other) return null;
+  const c = other.col, v = c[state.dim], none = DIMENSIONS[state.dim].none, unit = c[state.ring], here = { n: 0, hit: 0 }, all = { n: 0, hit: 0 };
+  for (let i = 0; i < v.length; i++) {
+    if (v[i] === none || (state.units.size && !state.units.has(unit[i]))) continue;
+    const hit = state.codes.has(v[i]) ? 1 : 0;
+    all.n++; all.hit += hit;
+    if (inPlace(c, i)) { here.n++; here.hit += hit; }
+  }
+  return { year: other.year, t: here, ...compare(here, all) };
 }
 // 95% Wilson interval of a share
 export function interval(k, n) {

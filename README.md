@@ -1,6 +1,6 @@
-# Road accidents 2024: what stands out, and where?
+# Road accidents 2023 and 2024: what stands out, and where?
 
-An interactive map, in Hebrew, of the 8,315 road accidents with casualties that Israeli police investigated in 2024. It answers one kind of question: where does a factor stand out compared with the rest of the accidents? MapLibre draws the streets, deck.gl the accidents, D3 the ring around the lens.
+An interactive map, in Hebrew, of the road accidents with casualties that Israeli police investigated in 2023 (8,832) and 2024 (8,315). It opens on 2024; the top bar switches to 2023 or to both years, and the lens card and the chart show whether the same place stood out in the other year too. It answers one kind of question: where does a factor stand out compared with the rest of the accidents? MapLibre draws the streets, deck.gl the accidents, D3 the ring around the lens.
 
 ## Run it
 
@@ -45,7 +45,7 @@ The first version, with filters beside the map, is commit `83c7a42`.
 
 ## Sources
 
-- Accidents, codebook and dictionary: Israel Central Bureau of Statistics (CBS), file H20241331. Locality names follow the CBS locality list, in common spelling.
+- Accidents, codebook and dictionary: Israel Central Bureau of Statistics (CBS), files H20231331 and H20241331 (same columns, codes and grid). Locality names follow the CBS locality list, in common spelling.
 - Outline: Natural Earth through `world-atlas`. Streets: OpenFreeMap (OpenMapTiles, OpenStreetMap contributors), no key needed.
 - Font: Heebo (SIL Open Font License), through Fontsource.
 - Colours: ColorBrewer YlOrBr, three classes, unchanged.

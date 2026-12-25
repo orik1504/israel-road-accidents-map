@@ -28,7 +28,7 @@ maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/
 // Most accidents are north of Be'er Sheva, so the first view starts there. The
 // padding leaves room for the panels on both sides.
 const HOME = [[34.25, 31.0], [35.85, 33.3]];
-const PAD = () => ({ top: 20, bottom: document.body.classList.contains('cmp') ? 230 : 40, left: innerWidth < 900 ? 20 : 300, right: innerWidth < 900 ? 20 : 340 });
+const PAD = () => ({ top: 20, bottom: document.body.classList.contains('cmp') ? 250 : 40, left: innerWidth < 900 ? 20 : 300, right: innerWidth < 900 ? 20 : 340 });
 export let map;
 let focused = null; // the chosen area: { dim, code, ids }
 export const focus = () => focused;
@@ -82,7 +82,7 @@ export function sizeKey() {
   return [...new Set([Math.max(MIN, round(top / 10)), round(top)])].map(n => ({ n, r: radius(n, top) }));
 }
 export const goHome = (duration = 0) => map.fitBounds(HOME, { padding: PAD(), duration });
-export const newData = () => { places = new Map(); if (focused) setFocus(focused.dim, focused.code); };
+export const newData = () => { places = new Map(); lensIds = new Set(); if (focused) setFocus(focused.dim, focused.code); };
 
 // ---- the chosen area ----------------------------------------------------------
 // Choosing an area only fades the others. Nothing disappears and no number changes.

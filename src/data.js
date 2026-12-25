@@ -2,9 +2,11 @@
 import raw from './generated/accidents.json';
 import { DIMENSIONS } from './dimensions.js';
 
-export let N = raw.n;
+export const YEARS = [2023, 2024];
+export let N;
 export let col;
-export let dataset = 'real';
+export let dataset; // '2023', '2024', 'both' or 'x10'
+export let other = null; // the year that is not shown, to check whether a pattern repeats
 
 for (const code of new Set(raw.columns.town)) DIMENSIONS.town.values[code] = code === 0 ? 'מחוץ ליישוב' : raw.towns[code] ?? `יישוב קטן (סמל ${code})`;
 for (const [dim, names] of Object.entries(raw.labels)) Object.assign(DIMENSIONS[dim].values, names);
@@ -20,26 +22,34 @@ function derive(c) {
   return c;
 }
 
-// Scalability test: ten generated accidents per real one. Every copy keeps the
-// attributes of its original (so shares stay realistic) but moves up to about
+// Each year on its own, both together, or the scale test.
+const pick = keep => {
+  const at = Array.from({ length: raw.n }, (_, i) => i).filter(i => keep(raw.columns.year[i]));
+  return Object.fromEntries(Object.entries(raw.columns).map(([k, v]) => [k, at.map(i => v[i])]));
+};
+const byYear = Object.fromEntries(YEARS.map(y => [y, derive(pick(v => v === y))]));
+
+// Scalability test: ten generated accidents per real one of 2024. Every copy keeps
+// the attributes of its original (so shares stay realistic) but moves up to about
 // 1 km and shifts by up to one hour. Seeded, so the result is always the same.
 function tenTimes() {
   let seed = 2024;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  const out = Object.fromEntries(Object.keys(raw.columns).map(k => [k, new Array(raw.n * 10)]));
-  for (let i = 0; i < raw.n * 10; i++) {
-    const j = i % raw.n;
-    for (const k in out) out[k][i] = raw.columns[k][j];
-    if (i < raw.n) continue;
+  const real = byYear[2024], n = real.id.length, out = Object.fromEntries(Object.keys(raw.columns).map(k => [k, new Array(n * 10)]));
+  for (let i = 0; i < n * 10; i++) {
+    const j = i % n;
+    for (const k in out) out[k][i] = real[k][j];
+    if (i < n) continue;
     out.id[i] = `generated-${i}`;
     out.hour[i] = Math.max(0, Math.min(23, out.hour[i] + Math.floor(rnd() * 3) - 1));
     if (out.lon[i] !== null) { out.lon[i] += (rnd() - 0.5) * 0.02; out.lat[i] += (rnd() - 0.5) * 0.02; }
   }
-  return out;
+  return derive(out);
 }
 export function setDataset(name) {
   dataset = name;
-  col = derive(name === 'x10' ? tenTimes() : { ...raw.columns });
+  col = byYear[name] ?? (name === 'x10' ? tenTimes() : derive(pick(() => true)));
+  other = byYear[name] ? { year: YEARS.find(y => String(y) !== name), col: byYear[YEARS.find(y => String(y) !== name)] } : null;
   N = col.id.length;
 }
-setDataset('real');
+setDataset('2024');

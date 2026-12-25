@@ -20,13 +20,17 @@ const metresPerPx = lat => (40075016.7 * Math.cos((lat * Math.PI) / 180)) / 2 **
 export const km = () => (lens.px * metresPerPx(lens.lat)) / 1000;
 export const setKm = v => { lens.px = Math.max(30, Math.min(150, (v * 1000) / metresPerPx(lens.lat))); };
 export function within(lng, lat, radius) {
-  const kx = 111.32 * Math.cos((lat * Math.PI) / 180), out = [], dx = radius / kx, dy = radius / 110.9;
-  for (let i = 0; i < N; i++) {
-    const x = col.lon[i], y = col.lat[i];
-    if (x === null || Math.abs(x - lng) > dx || Math.abs(y - lat) > dy) continue;
-    if (((x - lng) * kx) ** 2 + ((y - lat) * 110.9) ** 2 <= radius * radius) out.push(i);
-  }
+  const inside = circle(lng, lat, radius), out = [];
+  for (let i = 0; i < N; i++) if (inside(col, i)) out.push(i);
   return out;
+}
+export function circle(lng, lat, radius) {
+  const kx = 111.32 * Math.cos((lat * Math.PI) / 180), dx = radius / kx, dy = radius / 110.9;
+  return (c, i) => {
+    const x = c.lon[i], y = c.lat[i];
+    if (x === null || Math.abs(x - lng) > dx || Math.abs(y - lat) > dy) return false;
+    return ((x - lng) * kx) ** 2 + ((y - lat) * 110.9) ** 2 <= radius * radius;
+  };
 }
 export const placeName = (p = lens) => { const t = nearestTown(p.lng, p.lat); return t.km < 3 ? t.name : `ליד ${t.name}`; };
 

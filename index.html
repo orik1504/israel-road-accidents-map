@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מפת תאונות הדרכים 2024</title>
-<meta name="claude:search" content="מפה אינטראקטיבית בעברית של תאונות דרכים בישראל בשנת 2024. בוחרים שאלה, למשל איפה גשם בולט בתאונות, וגוררים עדשה על המפה כדי להשוות כל מקום לכל הארץ. Interactive Hebrew map of road accidents with a draggable lens that compares a place with the whole country.">
+<title>מפת תאונות הדרכים 2023 ו-2024</title>
+<meta name="claude:search" content="מפה אינטראקטיבית בעברית של תאונות דרכים בישראל בשנים 2023 ו-2024. בוחרים שאלה, למשל איפה גשם בולט בתאונות, וגוררים עדשה על המפה כדי להשוות כל מקום לכל הארץ. Interactive Hebrew map of road accidents with a draggable lens that compares a place with the whole country.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d95f0e'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='13' r='2.5' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
 <header id="top">
-  <div class="brand"><h1>תאונות דרכים 2024</h1><p>מה בולט בכל מקום, לעומת כל הארץ</p></div>
+  <div class="brand"><h1>תאונות דרכים: מה בולט, ואיפה?</h1><p id="count"></p></div>
+  <div id="years" class="tabs" role="group" aria-label="בחירת שנה"></div>
   <div id="tabs" class="tabs" role="group" aria-label="בחירת שאלה"></div>
   <div class="actions"><button id="share" class="btn">העתקת קישור</button><button id="howOpen" class="btn">איך משתמשים?</button></div>
 </header>
@@ -27,8 +28,9 @@
   <p id="note" class="note"></p>
   <details id="more"><summary>גורם אחר ונתונים</summary>
     <label>בדיקת גורם אחר<select id="free"></select></label>
-    <label>נתונים<select id="dataset"><option value="real">8,315 תאונות, 2024</option><option value="x10">מבחן פי 10 (נתונים מיוצרים)</option></select></label>
-    <p class="note">תאונות עם נפגעים בחקירת המשטרה. מקור: הלשכה המרכזית לסטטיסטיקה. אין בנתונים נפח תנועה, ולכן המפה מראה מה בולט בתאונות של כל מקום, ולא כמה מסוכן לנסוע בו. ל-22 תאונות אין מיקום: הן נספרות במספרים הארציים ולא מופיעות על המפה. 423 תאונות מסומנות במרכז היישוב שלהן.</p>
+    <label class="check"><input id="dataset" type="checkbox"> מבחן עומס: פי 10 תאונות מיוצרות</label>
+    <p class="note">תאונות עם נפגעים בחקירת המשטרה. מקור: הלשכה המרכזית לסטטיסטיקה. אין בנתונים נפח תנועה, ולכן המפה מראה מה בולט בתאונות של כל מקום, ולא כמה מסוכן לנסוע בו.</p>
+    <p id="gaps" class="note"></p>
     <p class="note">"אין הבדל ברור" פירושו שהפער מהארץ קטן ממה שנוצר במקרה ב-95% מהפעמים. כשבודקים הרבה אזורים, בערך אחד מ-20 יכול להיראות גבוה או נמוך במקרה.</p>
   </details>
   </div>
@@ -54,6 +56,7 @@
     <li><b>גוררים לאורך הטבעת</b> כדי להשוות רק חלק מהשעות או מהחודשים. לחיצה על חלק אחד בוחרת רק אותו, ולחיצה נוספת מבטלת.</li>
     <li><b>לוחצים על שורות במקרא</b> כדי להוסיף סוג תאונות להדגשה או להוריד אותו.</li>
     <li><b>נועצים מקום</b> בכפתור שבכרטיס, ואז גוררים את העדשה למקום אחר כדי להשוות ביניהם.</li>
+    <li><b>מחליפים שנה</b> בשורה העליונה. הכרטיס והתרשים מראים גם מה היה באותו מקום בשנה השנייה, כדי לבדוק אם הדפוס חוזר.</li>
     <li><b>מתקרבים</b> עם הגלגלת: מנפות ליישובים, ומשם לתאונות עצמן. מעבר עם העכבר מעל תאונה מציג את פרטיה.</li>
     <li><b>השוואת כל האזורים</b> פותחת תרשים ממוין. מעבר עם העכבר על אזור בתרשים מסמן אותו במפה, ולחיצה בוחרת אותו.</li>
   </ol>

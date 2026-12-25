@@ -1,7 +1,7 @@
-"""Turn the CBS accident file into the compact JSON that the web app loads.
+"""Turn the CBS accident files into the compact JSON that the web app loads.
 
-Input : data/raw/h20241331data.csv  (CBS, "accidents with casualties 2024")
-Output: src/generated/accidents.json (one array per column), src/generated/land.json
+Input : data/raw/h20231331data.csv, h20241331data.csv  (CBS, "accidents with casualties")
+Output: src/generated/accidents.json (one array per column, both years, with a year column)
 
 What it does
   * converts coordinates from the Israel Transverse Mercator grid (EPSG:2039) to WGS84
@@ -19,7 +19,11 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "src" / "generated"
 OUT.mkdir(parents=True, exist_ok=True)
 
-df = pd.read_csv(ROOT / "data/raw/h20241331data.csv", encoding="utf-8-sig")
+# The two files have the same columns, codes and grid.
+YEARS = (2023, 2024)
+files = [pd.read_csv(ROOT / f"data/raw/h{y}1331data.csv", encoding="utf-8-sig", low_memory=False) for y in YEARS]
+assert all(list(f.columns) == list(files[0].columns) for f in files)
+df = pd.concat(files, ignore_index=True)
 
 to_wgs = Transformer.from_crs(2039, 4326, always_xy=True)
 has_xy = df.X.notna() & df.Y.notna()
@@ -35,6 +39,7 @@ df["carriageway"] = df.HAD_MASLUL.where(df.HAD_MASLUL > 0, df.RAV_MASLUL + 10)
 names = pd.read_csv(ROOT / "scripts/localities.csv").set_index("code").name_he.to_dict()
 
 columns = {
+    "year": "SHNAT_TEUNA",
     "severity": "HUMRAT_TEUNA", "type": "SUG_TEUNA", "road": "SUG_DEREH",
     "district": "MAHOZ", "town": "SEMEL_YISHUV", "month": "HODESH_TEUNA",
     "weekday": "YOM_BASHAVUA", "hour": "hour", "quarter": "quarter",

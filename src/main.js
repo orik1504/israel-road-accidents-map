@@ -1,13 +1,13 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { col, N, TOWNS, dataset, setDataset } from './data.js';
+import { col, N, TOWNS, YEARS, dataset, other, setDataset } from './data.js';
 import { DIMENSIONS, label, naturalOrder } from './dimensions.js';
 import { QUESTIONS, FREE, RINGS } from './questions.js';
-import { state, role, inScope, country, onChange, update, ask, probe, tally, compare, interval, gap, differences, pct, num, hitName, scopeName, MIN } from './state.js';
-import { SCALE, HIT, REST, colourOf } from './palette.js';
+import { state, role, inScope, country, onChange, update, ask, probe, tally, compare, otherYear, interval, gap, differences, pct, num, hitName, scopeName, MIN } from './state.js';
+import { SCALE, HIT, REST, colourOf, verdict as sideText } from './palette.js';
 import { createMap, map, draw as drawMap, goHome, townPlace, newData, sizeKey, focus, setFocus, flyToFocus, areaRows, inFocus, markArea } from './map.js';
 import { drawCompare } from './compare.js';
-import { lens, pin, ids, km, setKm, within, setPin, createLens, moveTo, toggleLens, refresh, placeName } from './lens.js';
+import { lens, pin, ids, km, setKm, within, circle, setPin, createLens, moveTo, toggleLens, refresh, placeName } from './lens.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k != null)); return e; };
@@ -91,6 +91,12 @@ function drawCard() {
       Object.assign(track.children[1].style, { insetInlineStart: `${(100 * r.ci[0]) / top}%`, width: `${(100 * (r.ci[1] - r.ci[0])) / top}%` });
       return el('div', 'row', el('span', '', r.name), track, el('small', '', `${pct(r.p)} · ${num(r.t.hit)}/${num(r.t.n)}`));
     })), el('small', '', 'הקו הדק: טווח אי-הוודאות (95%).'));
+    const then = otherYear(circle(lens.lng, lens.lat, radius));
+    if (then) {
+      const chip = el('b', 'then', then.few ? 'מעט מדי תאונות' : pct(then.p));
+      if (!then.few) chip.style.background = colourOf(then).fill;
+      kids.push(el('p', 'repeat', `אותו מקום ב-${then.year}: `, chip, then.few ? '' : ` ${sideText(then)}`));
+    }
     const nr = t.n - t.hit;
     if (state.dim !== 'severity') kids.push(el('p', 'fatal', t.hit >= MIN && nr >= MIN ? `קטלניות: ${t.hitFatal} מתוך ${t.hit} המסומנות (${pct(t.hitFatal / t.hit)}), ${t.restFatal} מתוך ${num(nr)} האחרות (${pct(t.restFatal / nr)}).` : `קטלניות: ${t.hitFatal} מהמסומנות, ${t.restFatal} מהאחרות. מעט מדי להשוואה.`));
   }
@@ -98,6 +104,15 @@ function drawCard() {
   if (also.length) kids.push(el('h3', '', 'מה עוד בולט כאן?'), el('div', 'also', ...also.map(d => { const b = button('', () => probe(d.dim, [d.code])); b.append(el('span', '', d.name), el('small', '', `${pct(d.a)}, מחוץ לעדשה ${pct(d.b)}`)); return b; })));
   kids.push(el('div', 'acts', pin ? button('ביטול הנעיצה', () => { setPin(null); drawCard(); }, 'btn') : button('נעיצה להשוואה', () => { setPin({ lng: lens.lng, lat: lens.lat, km: km(), name: placeName() }); drawCard(); save(); }, 'btn')));
   $('card').replaceChildren(...kids);
+}
+// Which year is shown, and the counts that go with it.
+function drawYears() {
+  $('years').replaceChildren(...[...YEARS.map(y => [String(y), String(y)]), ['both', 'שתי השנים']].map(([k, name]) => { const b = button(name, () => showData(k), k === dataset ? 'on' : ''); b.setAttribute('aria-pressed', k === dataset); return b; }));
+  $('dataset').checked = dataset === 'x10';
+  let lost = 0, centre = 0;
+  for (let i = 0; i < N; i++) { if (col.lon[i] === null) lost++; if (col.precision[i] === 2) centre++; }
+  $('count').textContent = `${num(N)} תאונות עם נפגעים, ${dataset === 'x10' ? 'נתונים מיוצרים' : dataset === 'both' ? YEARS.join(' ו-') : dataset}`;
+  $('gaps').textContent = `ל-${num(lost)} תאונות אין מיקום: הן נספרות במספרים הארציים ולא מופיעות על המפה. ${num(centre)} תאונות מסומנות במרכז היישוב שלהן.`;
 }
 function drawFocus() {
   $('focus').hidden = !focus();
@@ -144,7 +159,7 @@ function openQuestion(k) {
 const save = () => {
   const c = map.getCenter(), f = (...v) => v.map(x => +x.toFixed(4)).join('_'), p = new URLSearchParams({
     ...(state.q && { q: state.q }), f: state.dim, c: [...state.codes].join('_'), r: state.ring, u: [...state.units].join('_'), at: f(c.lng, c.lat, map.getZoom()),
-    ...(lens.on && { lens: f(lens.lng, lens.lat, km()) }), ...(pin && { pin: f(pin.lng, pin.lat, pin.km) }), ...(focus() && { a: `${focus().dim}_${focus().code}` }), ...(compareOpen() && { cmp: 1 }), ...(dataset !== 'real' && { d: dataset }),
+    ...(lens.on && { lens: f(lens.lng, lens.lat, km()) }), ...(pin && { pin: f(pin.lng, pin.lat, pin.km) }), ...(focus() && { a: `${focus().dim}_${focus().code}` }), ...(compareOpen() && { cmp: 1 }), ...(dataset !== '2024' && { d: dataset }),
   });
   try { history.replaceState(null, '', `#${p}`); } catch { /* some embedded viewers do not allow it */ }
 };
@@ -152,7 +167,8 @@ let timer;
 const saveSoon = () => { clearTimeout(timer); timer = setTimeout(save, 250); };
 function load() {
   const p = new URLSearchParams(location.hash.slice(1)), nums = k => (p.get(k) ?? '').split('_').filter(Boolean).map(Number);
-  if (p.get('d') === 'x10') { setDataset('x10'); $('dataset').value = 'x10'; }
+  if (['2023', 'both', 'x10'].includes(p.get('d'))) setDataset(p.get('d'));
+  drawYears();
   const [dim, code] = (p.get('a') ?? '').split('_');
   if (['subdistrict', 'town'].includes(dim)) { setFocus(dim, +code); drawFocus(); }
   if (!DIMENSIONS[p.get('f')] || !nums('c').length) return openQuestion('rain');
@@ -173,7 +189,8 @@ map.on('moveend', saveSoon);
 
 $('free').append(new Option('בחירה…', ''), ...FREE.map(d => new Option(DIMENSIONS[d].label, d)));
 $('free').onchange = e => { const d = e.target.value; d ? probe(d, [naturalOrder(d)[0]]) : openQuestion('rain'); };
-$('dataset').onchange = e => { setDataset(e.target.value); newData(); update(); };
+const showData = name => { setDataset(name); drawYears(); newData(); update(); };
+$('dataset').onchange = e => showData(e.target.checked ? 'x10' : '2024');
 $('towns').append(...Object.values(TOWNS).sort((a, b) => a.localeCompare(b, 'he')).map(t => new Option(t)));
 $('town').onchange = e => { const pos = townPlace(e.target.value.trim()); if (!pos) return; e.target.value = ''; moveTo(...pos); map.easeTo({ center: pos, zoom: Math.max(map.getZoom(), 11.7) }); };
 $('home').onclick = () => { setFocus(); drawFocus(); drawMap(); goHome(900); };
