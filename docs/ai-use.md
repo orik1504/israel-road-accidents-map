@@ -11,6 +11,7 @@ Tool: Claude (Anthropic). Add later prompts, and say in your own words what you 
 | 25 Dec 2026 | Follow the colour lecture and use its colours, colour-blind safe (translated) | ColorBrewer RdBu instead of the darkened PuOr, lighter grey, simulated colour-vision check | *to fill in* |
 | 25 Dec 2026 | Link to ColorBrewer, sequential YlOrBr with 3 classes: use the colours from there, they also suit colour-blind people (translated) | The three YlOrBr colours, and three ordered classes instead of a diverging scale | *to fill in* |
 | 25 Dec 2026 | Make the map and the report match what the lecturer asked for (translated) | Instructions window, size legend, prototypes of alternatives, distribution charts, scale-test comparison, rewritten report draft | *to fill in* |
+| 25 Dec 2026 | A link to Nir Smilga's election map as an example of a good site: the implementation, the look and the interactivity (translated, shortened) | Top bar, folding panel, choosing an area, linked chart of all areas, Heebo font | *to fill in* |
 
 Checks done by the AI: the number of accidents, fatal and serious, for every value of 31 columns was compared with a separate pandas count and matched, as did a combined filter.
 

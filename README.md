@@ -18,7 +18,9 @@ The same instructions, in Hebrew, are in the map under **איך משתמשים?*
 - Drag along the **ring** to choose the months or hours that are compared. Press the only chosen part again to clear it.
 - Press lines in the **legend** to add or remove categories from the highlight.
 - **נעיצה להשוואה** pins the lens's place, so another place can be compared with it.
-- Under **גורם אחר, נתונים וקישור**: try any other attribute, load the ten-times scale test, or copy a link that reopens the exact view.
+- Press an **area circle** to zoom to it. The other areas fade but stay visible, and the choice stays when the question changes.
+- **השוואת כל האזורים** opens a sorted chart of all areas, linked to the map. Inside a chosen sub-district it compares its towns.
+- **העתקת קישור** copies a link that reopens the exact view. Under **גורם אחר ונתונים**: try any other attribute, or load the ten-times scale test.
 
 ## How the numbers are made
 
@@ -35,6 +37,7 @@ The same instructions, in Hebrew, are in the map under **איך משתמשים?*
 | `scripts/prepare_data.py` | CSV to JSON: coordinates, hour, merged road layout |
 | `src/questions.js` | The four questions and their settings |
 | `src/data.js`, `src/state.js` | Columns, derived attributes, scale test; highlight, comparison and statistics |
+| `src/compare.js` | Sorted chart of all areas |
 | `src/map.js`, `src/lens.js`, `src/main.js` | Map with dots and areas; lens and ring; panels, links |
 | `src/dimensions.js` | Hebrew labels for the CBS codes |
 
@@ -44,4 +47,5 @@ The first version, with filters beside the map, is commit `83c7a42`.
 
 - Accidents, codebook and dictionary: Israel Central Bureau of Statistics (CBS), file H20241331. Locality names follow the CBS locality list, in common spelling.
 - Outline: Natural Earth through `world-atlas`. Streets: OpenFreeMap (OpenMapTiles, OpenStreetMap contributors), no key needed.
+- Font: Heebo (SIL Open Font License), through Fontsource.
 - Colours: ColorBrewer YlOrBr, three classes, unchanged.

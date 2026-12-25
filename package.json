@@ -14,6 +14,7 @@
     "@deck.gl/core": "^9.4.3",
     "@deck.gl/layers": "^9.4.3",
     "@deck.gl/mapbox": "^9.4.3",
+    "@fontsource-variable/heebo": "^5.3.1",
     "d3": "^7.9.2",
     "maplibre-gl": "^5.24.2",
     "topojson-client": "^3.1.0",

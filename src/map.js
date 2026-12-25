@@ -28,8 +28,10 @@ maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/
 // Most accidents are north of Be'er Sheva, so the first view starts there. The
 // padding leaves room for the panels on both sides.
 const HOME = [[34.25, 31.0], [35.85, 33.3]];
-const PAD = () => ({ top: 20, bottom: 40, left: innerWidth < 900 ? 20 : 300, right: innerWidth < 900 ? 20 : 340 });
+const PAD = () => ({ top: 20, bottom: document.body.classList.contains('cmp') ? 230 : 40, left: innerWidth < 900 ? 20 : 300, right: innerWidth < 900 ? 20 : 340 });
 export let map;
+let focused = null; // the chosen area: { dim, code, ids }
+export const focus = () => focused;
 let overlay, handlers, placeLayers = [], markers = [], cells = [], places = new Map();
 // Which areas are summed up at this zoom; closer in only the dots remain.
 const level = () => (map.getZoom() < 9.7 ? 'subdistrict' : map.getZoom() < 11.6 ? 'town' : null);
@@ -78,17 +80,29 @@ export function sizeKey() {
   const top = Math.max(...cells.map(c => c.t.n)), round = v => { const p = 10 ** Math.floor(Math.log10(v)); return Math.floor(v / p) * p; };
   return [...new Set([Math.max(MIN, round(top / 10)), round(top)])].map(n => ({ n, r: radius(n, top) }));
 }
-export const goHome = () => map.fitBounds(HOME, { padding: PAD(), duration: 0 });
-export const newData = () => { places = new Map(); };
+export const goHome = (duration = 0) => map.fitBounds(HOME, { padding: PAD(), duration });
+export const newData = () => { places = new Map(); if (focused) setFocus(focused.dim, focused.code); };
+
+// ---- the chosen area ----------------------------------------------------------
+// Choosing an area only fades the others. Nothing disappears and no number changes.
+export function setFocus(dim, code) {
+  const p = dim && placesOf(dim).find(q => q.code === code);
+  focused = p ? { dim, code, name: label(dim, code), ids: new Set(p.ids), pos: p.pos } : null;
+}
+export function flyToFocus() {
+  const ids = [...focused.ids], lon = ids.map(i => col.lon[i]).sort((a, b) => a - b), lat = ids.map(i => col.lat[i]).sort((a, b) => a - b);
+  const at = (v, q) => v[Math.floor((v.length - 1) * q)]; // a few far accidents must not decide the zoom
+  map.fitBounds([[at(lon, 0.03), at(lat, 0.03)], [at(lon, 0.97), at(lat, 0.97)]], { padding: PAD(), maxZoom: focused.dim === 'town' ? 13 : 11.4, duration: 900 });
+}
 
 // ---- dots -------------------------------------------------------------------
 export let lensIds = new Set();
 export function setLensIds(ids) { lensIds = new Set(ids); drawDots(); }
 
-let groups;
+let groups, faded;
 function groupDots() {
-  groups = [[], [], []];
-  for (let i = 0; i < N; i++) if (col.lon[i] !== null) groups[role[i]].push(i);
+  groups = [[], [], []]; faded = [[], [], []];
+  for (let i = 0; i < N; i++) if (col.lon[i] !== null) (!focused || focused.ids.has(i) ? groups : faded)[role[i]].push(i);
 }
 function drawDots() {
   const z = map.getZoom(), r = Math.max(1.1, Math.min(6, 1.2 + (z - 7.5) * 0.75)), near = !level();
@@ -101,6 +115,8 @@ function drawDots() {
   for (const i of lensIds) inside[role[i]].push(i);
   const lr = Math.max(r, 2.6);
   overlay.setProps({ layers: [
+    dots('far-rest', [...faded[0], ...faded[1]], REST, 60, r * 0.8),
+    dots('far-hit', faded[2], HIT, 60, r),
     dots('out', groups[0], REST, 45, r * 0.8),
     dots('rest', groups[1], REST, near ? 190 : 115, r),
     dots('hit', groups[2], HIT, near ? 235 : 150, r * 1.15, near),
@@ -149,15 +165,24 @@ export const nearestTown = (lng, lat) => {
 };
 export const townPlace = name => placesOf('town').find(p => label('town', p.code) === name)?.pos;
 
+// Every area with enough accidents, with its counts for the current question.
+export function areaRows(dim = level() ?? 'town') {
+  const rows = [];
+  for (const p of placesOf(dim)) {
+    const t = tallyInit();
+    for (const i of p.ids) addTo(t, i);
+    if (t.n >= MIN) rows.push({ ...p, dim, name: label(dim, p.code), t });
+  }
+  return rows;
+}
+export const inFocus = c => !focused || (c.dim === focused.dim ? c.code === focused.code : c.ids.some(i => focused.ids.has(i)));
+export const markArea = code => { for (const c of cells) c.el.classList.toggle('hot', c.code === code); };
+
 function drawAreas() {
   markers.forEach(m => m.remove()); markers = []; cells = [];
   const dim = level();
   if (!dim) return;
-  for (const p of placesOf(dim)) {
-    const t = tallyInit();
-    for (const i of p.ids) addTo(t, i);
-    if (t.n >= MIN) cells.push({ ...p, t });
-  }
+  cells = areaRows(dim);
   const top = Math.max(...cells.map(c => c.t.n));
   for (const c of cells) {
     const p = map.project(c.pos);
@@ -165,8 +190,8 @@ function drawAreas() {
   }
   forceSimulation(cells).force('x', forceX(c => c.ax).strength(0.15)).force('y', forceY(c => c.ay).strength(0.15)).force('hit', forceCollide(c => c.r + 10).iterations(4)).stop().tick(160);
   for (const c of cells) {
-    const v = compare(c.t), tone = colourOf(v), name = label(dim, c.code), el = document.createElement('div'), b = document.createElement('button'), s = document.createElement('span');
-    el.className = 'bubble';
+    const v = compare(c.t), tone = colourOf(v), name = c.name, el = document.createElement('div'), b = document.createElement('button'), s = document.createElement('span');
+    el.className = `bubble${inFocus(c) ? '' : ' far'}`;
     c.dx = c.x - c.ax; c.dy = c.y - c.ay; c.el = el;
     if (Math.hypot(c.dx, c.dy) > 6) {
       const line = document.createElement('i');
@@ -178,7 +203,7 @@ function drawAreas() {
     Object.assign(b.style, { width: `${2 * c.r}px`, height: `${2 * c.r}px`, background: tone.fill });
     b.onpointermove = e => { e.stopPropagation(); showTip(e, name, [[`${num(c.t.hit)} מתוך ${num(c.t.n)}`, hitName()], [pct(country.hit / country.n), 'בכל הארץ'], ['', v.side ? `${v.side > 0 ? 'גבוה' : 'נמוך'} מהארץ מעבר למקריות` : 'אין הבדל ברור מהארץ']]); };
     b.onpointerleave = hideTip;
-    b.onclick = e => { e.stopPropagation(); handlers.onArea(c.pos); };
+    b.onclick = e => { e.stopPropagation(); handlers.onArea(c); };
     b.ondblclick = e => e.stopPropagation();
     s.textContent = name; s.style.top = `${c.r + 1}px`;
     el.append(b, s);

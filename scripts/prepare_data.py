@@ -61,6 +61,11 @@ for dim, table in tables.items():
     rows = codes[(codes.MS_TAVLA == table) & codes.KOD.isin(data[dim])]
     labels[dim] = {str(k): " ".join(t.split()) for k, t in zip(rows.KOD, rows.TEUR)}
 
+# The dictionary calls subdistrict 77 "Hebron", but the file gives it to every
+# accident in Judea and Samaria, from its south to its north.
+if (df[df.NAFA == 77].MAHOZ == 7).all() and (df[df.MAHOZ == 7].NAFA == 77).all():
+    labels["subdistrict"]["77"] = "יהודה ושומרון"
+
 out = {"n": len(df), "columns": data, "towns": {str(k): v for k, v in names.items()}, "labels": labels}
 (OUT / "accidents.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 print(f"{len(df)} accidents, {int(has_xy.sum())} with coordinates")

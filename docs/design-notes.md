@@ -25,6 +25,11 @@ The first version had 32 filters beside the map, and a filter hid everything els
 | Ring of hours or months | Time is cyclic, and the ring can be dragged to select | Length on a circle is harder to compare than aligned bars. Alternative: bar chart below the map |
 | Aligned bars and intervals in the card | Precise comparison needs a common baseline | Takes the eye off the map |
 
+| Choosing an area zooms to it and fades the others | Detail on demand; nothing is hidden, and the choice stays when the question changes | Faded dots are harder to read |
+| Sorted chart of all areas, opened on request and linked to the map | The sharpest comparison between areas, with uncertainty, without giving up the map | It covers the south of the map while open |
+
+The layout (one bar on top, a clear full-screen map, panels that fold, a chart linked to the map) follows ideas from Nir Smilga's election map, https://smilganir.github.io/isr-socio-elections/. What we avoided: many layers and colour scales at once, small text, and windows that cover most of the map. No code or images were taken from it.
+
 ## Colour check
 
 Smallest CIEDE2000 distance between two of the three classes: 17.9 with full colour vision, 15.5 protanopia, 14.0 deuteranopia, 18.9 tritanopia (simulated, Machado model). Lightness falls at every step in all four. Highlighted dots against grey: 28 or more in all four. Black text on the circles has a contrast of at least 5.6. Fatal accidents are marked by size and a dark ring, not by colour. The controls use no hue, so colour always means data.
@@ -33,6 +38,7 @@ Smallest CIEDE2000 distance between two of the three classes: 17.9 with full col
 
 - No traffic, population or rain-hour data. The map shows what is typical of a place's accidents, not how risky the place is.
 - Weather is unknown for 20% of accidents: 42% of the serious ones, 4% of the fatal ones. Unknown values are left out of the comparison and shown in the legend.
+- The file gives every accident in Judea and Samaria one sub-district code, 77. The dictionary names it "Hebron", but the points cover the whole district, so the map calls it Judea and Samaria.
 - 423 accidents are placed at the centre of their town.
 
 ## Scale test

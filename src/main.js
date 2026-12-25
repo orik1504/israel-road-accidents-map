@@ -5,8 +5,9 @@ import { DIMENSIONS, label, naturalOrder } from './dimensions.js';
 import { QUESTIONS, FREE, RINGS } from './questions.js';
 import { state, role, inScope, country, onChange, update, ask, probe, tally, compare, interval, gap, differences, pct, num, hitName, scopeName, MIN } from './state.js';
 import { SCALE, HIT, REST, colourOf } from './palette.js';
-import { createMap, map, draw as drawMap, goHome, townPlace, newData, sizeKey } from './map.js';
-import { lens, pin, ids, km, within, setPin, createLens, moveTo, toggleLens, refresh, placeName } from './lens.js';
+import { createMap, map, draw as drawMap, goHome, townPlace, newData, sizeKey, focus, setFocus, flyToFocus, areaRows, inFocus, markArea } from './map.js';
+import { drawCompare } from './compare.js';
+import { lens, pin, ids, km, setKm, within, setPin, createLens, moveTo, toggleLens, refresh, placeName } from './lens.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k != null)); return e; };
@@ -83,7 +84,7 @@ function drawCard() {
     const tone = colourOf(v), tag = el('span', 'tag', verdict);
     Object.assign(tag.style, { background: tone.fill });
     kids.push(el('p', 'big', el('b', '', pct(v.p)), ` ${ofWhat()} כאן היו ${hitName()}`), tag);
-    const rows = [bar('בעדשה', t, 'here'), pin && bar(pin.name, tally(within(pin.lng, pin.lat, pin.km)), 'pinned'), bar('בארץ', country, 'all')].filter(Boolean), top = Math.max(...rows.map(r => r.ci[1]));
+    const rows = [bar('בעדשה', t, 'here'), focus() && bar(focus().name, tally([...focus().ids]), 'area'), pin && bar(pin.name, tally(within(pin.lng, pin.lat, pin.km)), 'pinned'), bar('בארץ', country, 'all')].filter(Boolean), top = Math.max(...rows.map(r => r.ci[1]));
     kids.push(el('div', 'bars', ...rows.map(r => {
       const track = el('div', 'track', el('i', r.cls), el('u'));
       track.children[0].style.width = `${(100 * r.p) / top}%`;
@@ -98,6 +99,33 @@ function drawCard() {
   kids.push(el('div', 'acts', pin ? button('ביטול הנעיצה', () => { setPin(null); drawCard(); }, 'btn') : button('נעיצה להשוואה', () => { setPin({ lng: lens.lng, lat: lens.lat, km: km(), name: placeName() }); drawCard(); save(); }, 'btn')));
   $('card').replaceChildren(...kids);
 }
+function drawFocus() {
+  $('focus').hidden = !focus();
+  if (focus()) $('focus').replaceChildren(el('span', '', 'נבחר: '), el('b', '', focus().name), el('span', 'x', '×'));
+  $('focus').setAttribute('aria-label', `ביטול הבחירה: ${focus()?.name ?? ''}`);
+}
+function choose(area) {
+  const same = area && focus()?.dim === area.dim && focus()?.code === area.code;
+  setFocus(...(area && !same ? [area.dim, area.code] : []));
+  drawFocus(); drawMap();
+  if (focus()) { moveTo(...focus().pos); flyToFocus(); }
+  save();
+}
+const compareOpen = () => !$('cmp').hidden;
+// Inside a chosen sub-district the chart compares its towns.
+function drawAll() {
+  drawSizes();
+  if (!compareOpen()) return;
+  const rows = areaRows();
+  drawCompare($('cmp'), focus()?.dim === 'subdistrict' ? rows.filter(r => r.dim === 'subdistrict' || inFocus(r)) : rows, focus(), { pick: choose, over: markArea, close: () => toggleCompare() });
+}
+function toggleCompare(fit = true) {
+  $('cmp').hidden = !$('cmp').hidden;
+  document.body.classList.toggle('cmp', compareOpen());
+  $('cmpToggle').setAttribute('aria-expanded', compareOpen()); $('cmpToggle').classList.toggle('on', compareOpen());
+  drawAll(); saveSoon();
+  if (fit && !focus() && map.getZoom() < 9) goHome(500); // keep the whole country clear of the chart
+}
 function drawSizes() {
   const key = sizeKey();
   $('sizes').hidden = !key.length;
@@ -107,14 +135,16 @@ function drawSizes() {
 function openQuestion(k) {
   const q = QUESTIONS[k];
   ask(k);
-  Object.assign(lens, { on: true, lng: q.lens[0], lat: q.lens[1], px: 50 });
-  if (q.at) map.jumpTo({ center: [q.at[0], q.at[1]], zoom: q.at[2] }); else goHome();
+  Object.assign(lens, { on: true, lng: q.lens[0], lat: q.lens[1] });
+  if (focus()) { Object.assign(lens, { lng: focus().pos[0], lat: focus().pos[1] }); } // the chosen area stays, so questions can be compared
+  else if (q.at) map.jumpTo({ center: [q.at[0], q.at[1]], zoom: q.at[2] }); else goHome();
+  setKm(q.km); // the same place and size on every screen
   refresh();
 }
 const save = () => {
   const c = map.getCenter(), f = (...v) => v.map(x => +x.toFixed(4)).join('_'), p = new URLSearchParams({
     ...(state.q && { q: state.q }), f: state.dim, c: [...state.codes].join('_'), r: state.ring, u: [...state.units].join('_'), at: f(c.lng, c.lat, map.getZoom()),
-    ...(lens.on && { lens: f(lens.lng, lens.lat, km()) }), ...(pin && { pin: f(pin.lng, pin.lat, pin.km) }), ...(dataset !== 'real' && { d: dataset }),
+    ...(lens.on && { lens: f(lens.lng, lens.lat, km()) }), ...(pin && { pin: f(pin.lng, pin.lat, pin.km) }), ...(focus() && { a: `${focus().dim}_${focus().code}` }), ...(compareOpen() && { cmp: 1 }), ...(dataset !== 'real' && { d: dataset }),
   });
   try { history.replaceState(null, '', `#${p}`); } catch { /* some embedded viewers do not allow it */ }
 };
@@ -123,17 +153,20 @@ const saveSoon = () => { clearTimeout(timer); timer = setTimeout(save, 250); };
 function load() {
   const p = new URLSearchParams(location.hash.slice(1)), nums = k => (p.get(k) ?? '').split('_').filter(Boolean).map(Number);
   if (p.get('d') === 'x10') { setDataset('x10'); $('dataset').value = 'x10'; }
+  const [dim, code] = (p.get('a') ?? '').split('_');
+  if (['subdistrict', 'town'].includes(dim)) { setFocus(dim, +code); drawFocus(); }
   if (!DIMENSIONS[p.get('f')] || !nums('c').length) return openQuestion('rain');
   update({ q: QUESTIONS[p.get('q')] ? p.get('q') : null, dim: p.get('f'), codes: new Set(nums('c')), ring: RINGS[p.get('r')] ? p.get('r') : 'hour', units: new Set(nums('u')) });
+  if (p.get('cmp')) toggleCompare(false);
   const at = nums('at'), l = nums('lens'), n = nums('pin');
   if (at.length === 3) map.jumpTo({ center: at.slice(0, 2), zoom: at[2] });
   lens.on = l.length === 3;
-  if (lens.on) { Object.assign(lens, { lng: l[0], lat: l[1] }); lens.px = Math.max(30, Math.min(150, (lens.px * l[2]) / km())); }
+  if (lens.on) { Object.assign(lens, { lng: l[0], lat: l[1] }); setKm(l[2]); }
   if (n.length === 3) setPin({ lng: n[0], lat: n[1], km: n[2], name: placeName({ lng: n[0], lat: n[1] }) });
   refresh();
 }
 
-createMap($('map'), { onArea: ([lng, lat]) => moveTo(lng, lat), onDraw: () => { drawSizes(); refresh(); } });
+createMap($('map'), { onArea: choose, onDraw: () => { drawAll(); refresh(); } });
 createLens(() => { drawCard(); saveSoon(); });
 onChange(() => { drawPanel(); drawMap(); });
 map.on('moveend', saveSoon);
@@ -143,12 +176,15 @@ $('free').onchange = e => { const d = e.target.value; d ? probe(d, [naturalOrder
 $('dataset').onchange = e => { setDataset(e.target.value); newData(); update(); };
 $('towns').append(...Object.values(TOWNS).sort((a, b) => a.localeCompare(b, 'he')).map(t => new Option(t)));
 $('town').onchange = e => { const pos = townPlace(e.target.value.trim()); if (!pos) return; e.target.value = ''; moveTo(...pos); map.easeTo({ center: pos, zoom: Math.max(map.getZoom(), 11.7) }); };
-$('home').onclick = goHome;
+$('home').onclick = () => { setFocus(); drawFocus(); drawMap(); goHome(900); };
+$('focus').onclick = () => choose(null);
+$('cmpToggle').onclick = () => toggleCompare();
+$('fold').onclick = () => { const shut = $('panel').classList.toggle('shut'); $('fold').setAttribute('aria-expanded', !shut); };
 $('howOpen').onclick = () => $('how').showModal();
 $('how').onclick = e => { if (e.target === $('how')) $('how').close(); };
 $('lensToggle').onclick = () => {
   if (!lens.on && !map.getBounds().contains([lens.lng, lens.lat])) { const c = map.getCenter(); Object.assign(lens, { lng: c.lng, lat: c.lat }); }
   toggleLens(!lens.on);
 };
-$('share').onclick = async e => { save(); try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'הקישור הועתק'; } catch { e.target.textContent = 'לא הועתק. אפשר להעתיק משורת הכתובת'; } setTimeout(() => { $('share').textContent = 'העתקת קישור לתצוגה הזאת'; }, 2500); };
+$('share').onclick = async e => { save(); try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'הקישור הועתק'; } catch { e.target.textContent = 'לא הועתק. אפשר להעתיק משורת הכתובת'; } setTimeout(() => { $('share').textContent = 'העתקת קישור'; }, 2500); };
 load();
