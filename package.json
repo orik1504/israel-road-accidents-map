@@ -1,6 +1,6 @@
 {
   "name": "road-accident-explorer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "",
   "scripts": {
     "dev": "vite",
@@ -11,14 +11,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@deck.gl/aggregation-layers": "^9.4.3",
     "@deck.gl/core": "^9.4.3",
-    "@deck.gl/extensions": "^9.4.3",
     "@deck.gl/layers": "^9.4.3",
     "@deck.gl/mapbox": "^9.4.3",
     "d3": "^7.9.2",
     "maplibre-gl": "^5.24.2",
-    "supercluster": "^9.1.0",
     "topojson-client": "^3.1.0",
     "vite": "^8.4.5",
     "vite-plugin-singlefile": "^2.3.4",

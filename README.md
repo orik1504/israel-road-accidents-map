@@ -1,34 +1,45 @@
-# Road Accident Explorer
+# Road accidents 2024: what stands out, and where?
 
-An interactive map, in Hebrew, of the 8,315 road accidents with casualties that Israeli police investigated in 2024. MapLibre draws the basemap, deck.gl the accidents, D3 the charts.
+An interactive map, in Hebrew, of the 8,315 road accidents with casualties that Israeli police investigated in 2024. It answers one kind of question: where does a factor stand out compared with the rest of the accidents? MapLibre draws the streets, deck.gl the accidents, D3 the ring around the lens.
 
 ## Run it
 
-- Quick look: open `dist/index.html` (or the supplied `road-accident-explorer.html`) in a browser. The basemap needs internet; without it a plain outline is shown.
+- Quick look: open `dist/index.html` in a browser. The streets need internet; without it a plain outline is shown.
 - Development: `npm install`, then `npm run dev`. `npm run build` writes `dist/index.html`, one file holding code and data.
 - Rebuild the data: `pip install pandas pyproj`, `npm run data`, `node scripts/prepare_land.mjs`.
-- Publish: push to a GitHub repository, set Settings > Pages > Source to "GitHub Actions", and `.github/workflows/pages.yml` does the rest.
+- Publish: push to `main` on GitHub with Settings > Pages > Source set to "GitHub Actions".
 
 ## Use it
 
-- The map opens on numbered areas: districts, then sub-districts, natural regions, and finally single accidents as you zoom in. Clicking a number zooms in and splits it; Shift and click filters by it.
-- Filter from the side panel (32 columns, each with live counts), pick a town at the top, or click bars, months, days, towns and hexagons. Drag over the week chart to pick a block of time, or draw a box on the map.
-- All views are linked. Each chart applies every filter except its own, so the alternatives stay visible.
-- **העתקת קישור** (copy link) stores filters, map position and settings in the address, so a finding can be reopened exactly.
-- **נתונים > מבחן פי 10** (scale test) loads 83,150 records: the real ones plus nine copies of each, moved up to about 1 km and up to one hour (seeded, so always the same).
+- Pick a question: rain, darkness, pedestrians or head-on collisions. The factor is drawn in orange over all the other accidents, which stay on the map in grey.
+- Drag the **lens** over the map. It shows the accidents under it one by one, and the card compares that place with the country. The handle resizes it. Arrow keys move it too.
+- Drag along the **ring** to choose the months or hours that are compared. Press the only chosen part again to clear it.
+- Press lines in the **legend** to add or remove categories from the highlight.
+- **נעיצה להשוואה** pins the lens's place, so another place can be compared with it.
+- Under **גורם אחר, נתונים וקישור**: try any other attribute, load the ten-times scale test, or copy a link that reopens the exact view.
+
+## How the numbers are made
+
+- *Share* = highlighted accidents / accidents where the attribute is known, within the chosen months or hours.
+- An area is coloured only when its share differs from the country's by more than chance gives 95% of the time (z test of one share, |z| ≥ 1.96) and it has at least 20 accidents. With many areas, about one in 20 can be coloured by chance.
+- The thin line on a bar is a 95% Wilson interval.
+- "What else stands out" lists the clearest gap of each attribute, only when z > 3.
+- Derived attributes (`src/data.js`): *wet* = rain reported, or wet road; *dark* = night accidents with known lighting, split by whether lights worked; *ped* and *headon* split those accident types by crossing place and road layout.
 
 ## Files
 
 | Path | Role |
 |---|---|
 | `scripts/prepare_data.py` | CSV to JSON: coordinates, hour, merged road layout |
-| `scripts/localities.csv` | Hebrew and English names of the 98 localities with 5 or more accidents |
+| `src/questions.js` | The four questions and their settings |
+| `src/data.js`, `src/state.js` | Columns, derived attributes, scale test; highlight, comparison and statistics |
+| `src/map.js`, `src/lens.js`, `src/main.js` | Map with dots and areas; lens and ring; panels, links |
 | `src/dimensions.js` | Hebrew labels for the CBS codes |
-| `src/store.js` | Filters, linked counting, measures, scale test |
-| `src/map.js`, `src/charts.js`, `src/main.js` | Map, charts, controls and links |
+
+The first version, with filters beside the map, is commit `83c7a42`.
 
 ## Sources
 
 - Accidents, codebook and dictionary: Israel Central Bureau of Statistics (CBS), file H20241331. Locality names follow the CBS locality list, in common spelling.
-- Outline: Natural Earth through `world-atlas`. Basemaps: OpenFreeMap (OpenMapTiles, OpenStreetMap contributors), no key needed.
-- Layout inspired by the course's Map, Time and Scatterplot Vis Explorers (Peter Bak).
+- Outline: Natural Earth through `world-atlas`. Streets: OpenFreeMap (OpenMapTiles, OpenStreetMap contributors), no key needed.
+- Colours: ColorBrewer PuOr, slightly darkened.

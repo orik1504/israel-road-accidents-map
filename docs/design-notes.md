@@ -1,52 +1,36 @@
-# Design notes
+# Design notes, second version
 
-Working notes for the report, in its What / Why / How order. The analytical episodes, sketches and the observed user session must come from your own work.
+The analytical episodes, sketches and the observed user session must come from your own work.
 
-## What
+## What changed, and why
 
-- **Items:** 8,315 accidents, one row each, 2024 only. Only month, weekday and quarter-hour are given, not the date.
-- **Attributes:** position (quantitative, spatial); hour, weekday, month (ordered, the first two cyclic); severity, speed limit, road width (ordinal); accident type, lighting, district, town (categorical).
-- **Derived:** WGS84 position from the Israeli grid (EPSG:2039); hour from the 1 to 96 time code; one road-layout column from two; share fatal, and share fatal or serious.
-- **Missing or weak values**
-  - 22 accidents have no location. They count in the charts but not on the map, and the legend says so.
-  - 423 are placed at a town centre, 1,426 at a road centre and 3 at a kilometre centre. Use the "Location quality" filter before reading fine map detail.
-  - Speed limit is unknown for 1,263. Of these 76% are serious or fatal, against 27% of the rest, but only 0.5% are fatal. Missing detail is therefore tied to severity, and "share fatal or serious" can mislead.
-- **Limits:** no traffic or population figures, so counts show burden, not risk. Shares are hidden below 20 accidents, and are still noisy just above that.
+The first version had 32 filters beside the map, and a filter hid everything else. After the lecturer's feedback the map starts from questions, keeps every accident in view, and puts the controls on the map.
 
-## Why
+## Tasks
 
-User, from the group's brainstorming: a safety analyst in a local authority who decides where and when to invest in enforcement, lighting and infrastructure.
-
-| Question | Abstract task | View |
+| Question | Abstract task | What to look at |
 |---|---|---|
-| Where do the severe accidents concentrate? | Locate clusters, compare areas | Numbered areas, hexagon map |
-| When do they happen? | Discover and compare a cyclic pattern | Weekday by hour matrix |
-| Under what circumstances are they more severe? | Compare a share across categories | Breakdown bars |
+| Where do rain and wet roads stand out? | Compare a share across areas, locate outliers | Area circles, lens |
+| Where do night accidents happen without lighting? | Locate clusters, compare outcome between groups | Lens, fatal line of the comparison list |
+| Where and when are pedestrians hit more than usual? | Compare shares, discover a cyclic pattern | Town circles, hour ring |
+| Where do head-on collisions stand out? | Locate outliers, compare areas | Area circles, lens |
 
-## How
+## Choices
 
-| Choice | Why | Alternatives in the tool, and their cost |
+| Choice | Why | Cost, and alternatives to sketch |
 |---|---|---|
-| Numbered areas, shown first | Exact counts per familiar area, splitting on zoom (overview first, then detail) | Administrative areas differ in size and population, and a town total hides a hotspot inside it, so the hexagon map is needed too |
-| Hexagon map | Equal-sized cells make density comparable | Points overlap, and dark fatal dots on top look more common than their 4.9%. The heatmap gives no readable values. Town circles leave out accidents outside towns |
-| Quantile classes | Counts are very skewed (1 to 343 per 3 km hexagon) | Equal steps put 485 of the 509 cells in the lightest class |
-| One orange-red hue, light to dark | Severity and counts are ordered. The severity steps passed a contrast and lightness check | Separate hues would suggest unordered groups |
-| Two aligned panels: count and share | Length on a common baseline is the most accurate channel | One panel with two scales would be hard to read |
-| Weekday by hour matrix | Shows both cycles at once | Two separate bar charts hide their interaction |
+| Orange factor over grey rest | Context stays; one hue against neutral pops out | Dots overlap in cities. Alternative: hide the rest (loses the comparison) |
+| Diverging colour around the country's share, white for "no clear difference" | The country's share is a meaningful middle | Needs explaining. Alternative: sequential count map (shows mostly where people are) |
+| Lens with detail inside, summaries outside | Focus and context in one view | The ring covers what is right around the lens. Alternative: two maps side by side |
+| Ring of hours or months | Time is cyclic, and the ring can be dragged to select | Length on a circle is harder to compare than aligned bars. Alternative: bar chart below the map |
+| Aligned bars and intervals in the card | Precise comparison needs a common baseline | Takes the eye off the map |
 
-## Leads worth investigating
+## Limits
 
-Checked against the CSV. These are starting points for your own episodes, not conclusions.
+- No traffic, population or rain-hour data. The map shows what is typical of a place's accidents, not how risky the place is.
+- Weather is unknown for 20% of accidents: 42% of the serious ones, 4% of the fatal ones. Unknown values are left out of the comparison and shown in the legend.
+- 423 accidents are placed at the centre of their town.
 
-1. Share fatal rises with every step of the speed limit: 3.2% (up to 50 km/h), 9.7% (80), 11.1% (90), 24.7% (110, only 85 accidents).
-2. At night it is 23.1% on roads without lighting (130 accidents), against 6.9% where lights were on and 4.5% in daylight. Unlit roads are often fast rural ones, so filter by speed limit too.
-3. Friday and Saturday, 18:00 to 22:00: 7.5% fatal (385 accidents), against 4.9% overall.
-4. Urban junctions: 2.4% fatal. Rural roads away from junctions: 12.7%.
+## Scale test
 
-## Scale test so far
-
-With 83,150 records, recomputing the filters and charts took about 40 to 95 ms in one automated run, slowest when zoomed in to clusters. Drawing time was not measured. Points overlap heavily at country level; hexagons and the matrix stay readable.
-
-## Still to do
-
-Published site and repository tagged `final-submission`, sketches of the alternatives, annotated screenshots, at least one observed user session, and the PDF report.
+With 83,150 records, moving the lens one step took about 25 to 35 ms of computation in one automated run (drawing not measured). Generated copies make small gaps look certain, so only speed and readability should be judged from it.
