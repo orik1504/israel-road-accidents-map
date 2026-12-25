@@ -19,11 +19,15 @@ The first version had 32 filters beside the map, and a filter hid everything els
 
 | Choice | Why | Cost, and alternatives to sketch |
 |---|---|---|
-| Orange factor over grey rest | Context stays; one hue against neutral pops out | Dots overlap in cities. Alternative: hide the rest (loses the comparison) |
-| Diverging colour around the country's share, white for "no clear difference" | The country's share is a meaningful middle | Needs explaining. Alternative: sequential count map (shows mostly where people are) |
+| Red factor over light grey rest | Context stays; the two differ in lightness as well as hue, so they separate for colour-blind viewers too | Dots overlap in cities. Alternative: hide the rest (loses the comparison) |
+| Diverging colour around the country's share, white for "no clear difference" | The country's share is a meaningful middle. ColorBrewer RdBu, 5 classes, is marked colour-blind safe and is in the course's colour lecture | Needs explaining. Alternative: sequential count map (shows mostly where people are) |
 | Lens with detail inside, summaries outside | Focus and context in one view | The ring covers what is right around the lens. Alternative: two maps side by side |
 | Ring of hours or months | Time is cyclic, and the ring can be dragged to select | Length on a circle is harder to compare than aligned bars. Alternative: bar chart below the map |
 | Aligned bars and intervals in the card | Precise comparison needs a common baseline | Takes the eye off the map |
+
+## Colour check
+
+Smallest CIEDE2000 distance between any two of the five classes: 20.3 with full colour vision, 16.6 protanopia, 19.6 deuteranopia, 24.1 tritanopia (simulated, Machado model). Lightness falls from the middle towards both ends in every case. Without any colour the two ends look alike, so each circle also carries its number. Fatal accidents are marked by size and a dark ring, not by colour. The controls use no hue, so colour always means data.
 
 ## Limits
 

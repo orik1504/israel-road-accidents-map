@@ -39,7 +39,7 @@ function drawPanel() {
   $('scope').replaceChildren(el('span', '', `${state.ring === 'hour' ? 'שעות' : 'חודשים'} בהשוואה: `), el('b', '', scopeName()), ...(state.units.size ? [button(state.ring === 'hour' ? 'כל היממה' : 'כל השנה', () => update({ units: new Set() }), 'link')] : []),
     button(state.ring === 'hour' ? 'טבעת לפי חודש' : 'טבעת לפי שעה', () => update({ ring: state.ring === 'hour' ? 'month' : 'hour', units: new Set() }), 'link'));
 
-  $('scale').replaceChildren(el('h3', '', 'צבע העיגול: השיעור באזור לעומת הארץ'), el('div', 'steps', ...SCALE.map(s => { const d = el('div', '', el('i'), el('small', '', s.text)); d.firstChild.style.background = s.fill; return d; })), el('small', '', 'עיגול גדול יותר: יותר תאונות. נקודה עם מסגרת כהה: תאונה קטלנית.'));
+  $('scale').replaceChildren(el('h3', '', 'צבע העיגול: השיעור באזור לעומת הארץ'), el('div', 'steps', ...SCALE.map(s => { const d = el('div', '', el('i'), el('small', '', s.text)); d.firstChild.style.background = s.fill; return d; })), el('small', '', 'עיגול גדול יותר: יותר תאונות. נקודה גדולה עם מסגרת כהה: תאונה קטלנית.'));
   $('note').textContent = q?.note ?? '';
   $('note').hidden = !q;
   $('free').value = q ? '' : state.dim;

@@ -11,7 +11,7 @@ An interactive map, in Hebrew, of the 8,315 road accidents with casualties that 
 
 ## Use it
 
-- Pick a question: rain, darkness, pedestrians or head-on collisions. The factor is drawn in orange over all the other accidents, which stay on the map in grey.
+- Pick a question: rain, darkness, pedestrians or head-on collisions. The factor is drawn in red over all the other accidents, which stay on the map in grey.
 - Drag the **lens** over the map. It shows the accidents under it one by one, and the card compares that place with the country. The handle resizes it. Arrow keys move it too.
 - Drag along the **ring** to choose the months or hours that are compared. Press the only chosen part again to clear it.
 - Press lines in the **legend** to add or remove categories from the highlight.
@@ -42,4 +42,4 @@ The first version, with filters beside the map, is commit `83c7a42`.
 
 - Accidents, codebook and dictionary: Israel Central Bureau of Statistics (CBS), file H20241331. Locality names follow the CBS locality list, in common spelling.
 - Outline: Natural Earth through `world-atlas`. Streets: OpenFreeMap (OpenMapTiles, OpenStreetMap contributors), no key needed.
-- Colours: ColorBrewer PuOr, slightly darkened.
+- Colours: ColorBrewer RdBu, five classes, unchanged.

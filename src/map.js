@@ -86,19 +86,19 @@ function groupDots() {
 function drawDots() {
   const z = map.getZoom(), r = Math.max(1.1, Math.min(6, 1.2 + (z - 7.5) * 0.75)), near = !level();
   const dots = (id, data, colour, alpha, radius, ring) => new ScatterplotLayer({
-    id, data, getPosition: i => [col.lon[i], col.lat[i]], getFillColor: rgb(colour, alpha), getRadius: radius, radiusUnits: 'pixels',
+    id, data, getPosition: i => [col.lon[i], col.lat[i]], getFillColor: rgb(colour, alpha), getRadius: i => (ring && col.severity[i] === 1 ? radius * 1.45 : radius), radiusUnits: 'pixels',
     stroked: !!ring, getLineColor: i => (ring && col.severity[i] === 1 ? [30, 20, 16, 255] : [255, 255, 255, 200]), getLineWidth: i => (ring && col.severity[i] === 1 ? 2 : 0.7), lineWidthUnits: 'pixels',
-    updateTriggers: { getPosition: N, getFillColor: [colour, alpha], getLineColor: ring, getLineWidth: ring },
+    updateTriggers: { getPosition: N, getFillColor: [colour, alpha], getLineColor: ring, getLineWidth: ring, getRadius: [radius, ring] },
   });
   const inside = [[], [], []];
   for (const i of lensIds) inside[role[i]].push(i);
   const lr = Math.max(r, 2.6);
   overlay.setProps({ layers: [
-    dots('out', groups[0], REST, 26, r * 0.8),
-    dots('rest', groups[1], REST, near ? 130 : 60, r),
-    dots('hit', groups[2], HIT, near ? 235 : 120, r * 1.15, near),
-    dots('lens-out', inside[0], REST, 50, lr * 0.8),
-    dots('lens-rest', inside[1], REST, 170, lr),
+    dots('out', groups[0], REST, 45, r * 0.8),
+    dots('rest', groups[1], REST, near ? 190 : 115, r),
+    dots('hit', groups[2], HIT, near ? 235 : 150, r * 1.15, near),
+    dots('lens-out', inside[0], REST, 80, lr * 0.8),
+    dots('lens-rest', inside[1], REST, 235, lr),
     dots('lens-hit', inside[2], HIT, 245, lr * 1.3, true),
   ] });
 }

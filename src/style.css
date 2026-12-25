@@ -1,4 +1,4 @@
-:root { --hit: #d45500; --deep: #a33f00; --tint: #fdefe3; --ink: #2b2826; --mute: #645e59; --line: #e2deda; --soft: #f5f3f1; }
+:root { --hit: #ca0020; --deep: #2b2826; --tint: #ebe8e5; --ink: #2b2826; --mute: #645e59; --line: #e2deda; --soft: #f5f3f1; }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
@@ -23,10 +23,10 @@ small { font-size: 13px; color: var(--mute); }
 .codes button:hover { background: var(--soft); }
 .codes span { flex: 1; } .codes .on span { font-weight: 600; }
 .codes small { font-variant-numeric: tabular-nums; }
-.codes i { width: 12px; height: 12px; border-radius: 50%; background: #aaa49f; flex: none; } .codes .on i { background: var(--hit); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--hit); }
+.codes i { width: 12px; height: 12px; border-radius: 50%; background: #a3a3a3; flex: none; } .codes .on i { background: var(--hit); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--hit); }
 .codes .none { color: var(--mute); } .codes .none i { background: #e3dfdb; }
 .scope { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-.link { border: 0; background: none; padding: 2px 0; margin-inline-start: 10px; color: var(--deep); } .link:hover { text-decoration: underline; }
+.link { border: 0; background: none; padding: 2px 0; margin-inline-start: 10px; color: var(--deep); text-decoration: underline; text-underline-offset: 3px; }
 h3 { font-size: 14px; }
 #scale { margin: 10px 0; } .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 5px 0; } .steps i { display: block; height: 11px; border: 1px solid #0003; } .steps small { display: block; line-height: 1.2; margin-top: 3px; }
 .note { font-size: 13px; color: var(--mute); margin: 8px 0; }
@@ -35,7 +35,7 @@ details { border-top: 1px solid var(--line); } summary { padding: 9px 0; cursor:
 select, .tools input { padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
 .btn { padding: 7px 11px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
 
-.pair { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; } .pair i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 5px; } .a i, .track .a { background: var(--hit); } .b i, .track .b { background: #77716c; }
+.pair { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; } .pair i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 5px; } .a i, .track .a { background: var(--hit); } .b i, .track .b { background: #a3a3a3; }
 .dumb { margin: 9px 0; } .dumb .top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; } .dumb .top span:last-child { white-space: nowrap; }
 .dumb .track { position: relative; height: 12px; margin: 3px 6px 0; } .dumb .track::before { content: ""; position: absolute; inset: 5.5px 0; border-top: 1px solid var(--line); }
 .dumb .track i { position: absolute; top: 1px; width: 10px; height: 10px; border-radius: 50%; margin-inline-start: -5px; } .dumb u { position: absolute; top: 5px; height: 2px; background: #b9b2ab; }
@@ -45,7 +45,7 @@ select, .tools input { padding: 7px 9px; border: 1px solid var(--line); border-r
 .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .head h2 { font-size: 16px; } .head small { white-space: nowrap; }
 .big { margin: 3px 0 6px; } .big b { font-size: 25px; line-height: 1.1; } .tag { display: inline-block; padding: 2px 9px; border-radius: 99px; border: 1px solid #0002; font-size: 13px; font-weight: 600; }
 .bars { margin: 9px 0 2px; display: grid; gap: 5px; } .row { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 7px; font-size: 13px; } .row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row small { font-variant-numeric: tabular-nums; }
-.row .track { position: relative; height: 12px; } .row .track i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 3px 0 0 3px; } .here { background: var(--hit); } .pinned { background: #eda066; } .all { background: #a39c96; }
+.row .track { position: relative; height: 12px; } .row .track i { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 3px 0 0 3px; } .here { background: var(--hit); } .pinned { background: #f4a582; } .all { background: #a3a3a3; }
 .row u { position: absolute; top: 5px; height: 2px; background: var(--ink); }
 .fatal { font-size: 13px; margin: 8px 0; }
 #card h3 { margin: 8px 0 4px; } .also { display: grid; gap: 4px; } .also button { display: grid; text-align: start; border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 4px 9px; } .also button:hover { border-color: var(--deep); }
@@ -59,8 +59,8 @@ select, .tools input { padding: 7px 9px; border: 1px solid var(--line); border-r
 
 .lens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; direction: ltr; }
 .lens .band { fill: #ffffffe0; } .lens .disc { fill: #ffffff01; stroke: var(--ink); stroke-width: 2; pointer-events: all; cursor: grab; touch-action: none; } .lens .disc:active { cursor: grabbing; }
-.lens .slot { fill: transparent; } .lens .all { fill: #b5aea8; } .lens .hit { fill: var(--hit); } .lens .usual { fill: var(--ink); }
-.lens .off { opacity: .28; } .lens .unit:not(.off) .slot { fill: #d4550012; }
+.lens .slot { fill: transparent; } .lens .all { fill: #bdbdbd; } .lens .hit { fill: var(--hit); } .lens .usual { fill: var(--ink); }
+.lens .off { opacity: .28; } .lens .unit:not(.off) .slot { fill: #0000000b; }
 .lens .catch { fill: transparent; pointer-events: all; cursor: crosshair; touch-action: none; }
 .lens .tick { text-anchor: middle; font: 600 12px system-ui, sans-serif; fill: var(--ink); pointer-events: none; }
 .lens .knob { pointer-events: all; cursor: nesw-resize; touch-action: none; } .lens .knob circle { fill: #fff; stroke: var(--ink); stroke-width: 1.5; } .lens .knob path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
